@@ -13,7 +13,7 @@ Hyperledger Fabric болон Caliper ашигласан бакалавар су
 | `shipper/` | Node.js ашигласан лог үүсгэгч болон зөөвөрлөх скриптүүд (attack scenarios: brute force, insider, …) |
 | `api/` | Small REST API over the chaincode (optional `x-api-key`) |
 | `monitor/` | Сүлжээг хянахад ашигласан dashboard(claude.ai ашиглан гаргасан болно) (`:7777`) |
-| `explorer/` | Ledger explorer & tamper-verification UI (`:7778`) |
+| `explorer/` | Ledger дотор юу болж байгаа болон баталгаажуулалтыг UI болгон харуулж байгаа юм. (Мөн адил claude.ai-ийн тусламжтайгаар гаргасан) (`:7778`) |
 | `caliper/` | Hyperledger Caliper benchmarks and reports |
 | `sample-logs/` | Synthetic sample logs (auth, nginx, ERP) |
 
