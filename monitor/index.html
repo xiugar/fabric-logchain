@@ -1,0 +1,388 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>net3+ Live Monitor</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Condensed:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* Ops console: dark, dense, org-coloured columns; state shown by dots and badges. */
+:root {
+  --bg: #0b1117; --panel: #121a22; --panel2: #18222c; --fg: #e2e9f0; --muted: #8796a5; --line: #243240;
+  --accent: #4fc1cc;
+  --org1: #79a8f5; --org2: #f0aa4a; --org3: #b994f0;
+  --ok: #5cc98a; --warn: #f2b25e; --err: #ff6b6b; --block: #4fc1cc;
+  --f-display: "IBM Plex Sans Condensed", "Arial Narrow", sans-serif;
+  --f-body: "IBM Plex Sans", system-ui, sans-serif;
+  --f-mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 14px/1.5 var(--f-body); }
+.wrap { max-width: 1280px; margin: 0 auto; padding: 20px 16px 48px; display: grid; gap: 16px; }
+h1, h2 { font-family: var(--f-display); margin: 0; font-weight: 600; }
+h1 { font-size: 26px; }
+h2 { font-size: 13px; font-family: var(--f-mono); font-weight: 500; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.mono { font-family: var(--f-mono); }
+.muted { color: var(--muted); }
+header { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 20px; justify-content: space-between; }
+.live { display: inline-flex; align-items: center; gap: 8px; font: 500 12px var(--f-mono); padding: 6px 10px; border-radius: 999px; background: var(--panel); border: 1px solid var(--line); }
+.live i { width: 8px; height: 8px; border-radius: 50%; background: var(--err); }
+.live.on i { background: var(--ok); box-shadow: 0 0 0 0 var(--ok); animation: pulse 2s infinite; }
+@keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(92,201,138,.6); } 100% { box-shadow: 0 0 0 8px rgba(92,201,138,0); } }
+@media (prefers-reduced-motion: reduce) { .live.on i { animation: none; } .flash { animation: none !important; } }
+.meta { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { font: 500 12px var(--f-mono); padding: 5px 9px; border-radius: 6px; background: var(--panel); border: 1px solid var(--line); }
+#alerts { display: grid; gap: 8px; }
+.alert { padding: 10px 14px; border-radius: 8px; border: 1px solid var(--err); background: rgba(255,107,107,.08); color: var(--err); font-weight: 500; }
+.alert.w { border-color: var(--warn); background: rgba(242,178,94,.08); color: var(--warn); }
+.section { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 16px; display: grid; gap: 12px; min-width: 0; }
+.section-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.card { background: var(--panel2); border-radius: 8px; padding: 14px; border-top: 3px solid var(--c); display: grid; gap: 8px; min-width: 0; }
+.card .top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.card .name { font: 600 15px var(--f-display); color: var(--c); }
+.big { font: 600 34px/1 var(--f-display); font-variant-numeric: tabular-nums; }
+.big small { font: 400 12px var(--f-mono); color: var(--muted); margin-left: 6px; }
+.kv { display: grid; grid-template-columns: auto 1fr; gap: 3px 12px; font-size: 12.5px; }
+.kv span:nth-child(odd) { color: var(--muted); }
+.kv span:nth-child(even) { font-family: var(--f-mono); text-align: right; overflow-wrap: anywhere; }
+.badge { font: 500 11px/1 var(--f-mono); padding: 4px 7px; border-radius: 4px; text-transform: uppercase; letter-spacing: .05em; white-space: nowrap; }
+.b-ok { background: rgba(92,201,138,.15); color: var(--ok); }
+.b-warn { background: rgba(242,178,94,.15); color: var(--warn); }
+.b-err { background: rgba(255,107,107,.15); color: var(--err); }
+.b-lead { background: var(--accent); color: var(--bg); }
+.b-mute { background: var(--line); color: var(--muted); }
+.flash { animation: flash 1.2s ease-out; }
+@keyframes flash { from { background: rgba(79,193,204,.35); } to { background: var(--panel2); } }
+.split { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 16px; }
+#chart { width: 100%; height: 150px; display: block; }
+#chart text { font: 11px var(--f-mono); fill: var(--muted); }
+.feed { list-style: none; margin: 0; padding: 0; max-height: 460px; overflow-y: auto; display: grid; align-content: start; gap: 2px; font-size: 12.5px; }
+.split > .section { align-content: start; }
+.feed li { display: grid; grid-template-columns: 70px 10px 1fr; gap: 8px; align-items: baseline; padding: 4px 6px; border-radius: 4px; }
+.feed li:first-child { background: var(--panel2); }
+.feed time { font-family: var(--f-mono); color: var(--muted); font-size: 11.5px; }
+.feed i { width: 8px; height: 8px; border-radius: 50%; display: inline-block; background: var(--muted); }
+.feed .ok i { background: var(--ok); } .feed .warn i { background: var(--warn); } .feed .error i { background: var(--err); } .feed .block i { background: var(--block); }
+.feed .error span { color: var(--err); }
+.scroll { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 13px; font-variant-numeric: tabular-nums; }
+th, td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+th { font: 500 11px var(--f-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+td.mono { font-size: 12px; }
+td.bad { color: var(--err); font-weight: 600; }
+.empty { color: var(--muted); font-size: 13px; padding: 8px 0; }
+.ctr { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 6px; }
+.ctr div { display: flex; align-items: center; gap: 8px; background: var(--panel2); border-radius: 6px; padding: 7px 10px; font: 12px var(--f-mono); min-width: 0; }
+.ctr div span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ctr div small { margin-left: auto; color: var(--muted); white-space: nowrap; }
+.dot { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--err); }
+.dot.running { background: var(--ok); } .dot.created, .dot.paused, .dot.restarting { background: var(--warn); }
+/* proofs, pipeline, performance */
+.proofs { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 8px; }
+.proofs li { display: grid; grid-template-columns: 22px 1fr; gap: 10px; background: var(--panel2); border-radius: 8px; padding: 10px 12px; border-left: 3px solid var(--ok); }
+.proofs li.fail { border-left-color: var(--err); }
+.proofs .mark { font: 600 15px/1.3 var(--f-mono); color: var(--ok); }
+.proofs li.fail .mark { color: var(--err); }
+.proofs b { display: block; font: 600 14px var(--f-display); }
+.proofs span { font-size: 12.5px; color: var(--muted); font-family: var(--f-mono); overflow-wrap: anywhere; }
+.proofs li.fail span { color: var(--err); }
+.tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+.tile { background: var(--panel2); border-radius: 8px; padding: 12px; display: grid; gap: 4px; }
+.tile .lbl { font: 500 11px var(--f-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.tile .val { font: 600 28px/1 var(--f-display); font-variant-numeric: tabular-nums; }
+.tile .val small { font: 400 12px var(--f-mono); color: var(--muted); margin-left: 4px; }
+.tile .sub { font-size: 12px; color: var(--muted); font-family: var(--f-mono); }
+.bar { height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; }
+.bar i { display: block; height: 100%; background: var(--accent); }
+#tpschart { width: 100%; height: 130px; display: block; }
+#tpschart text { font: 11px var(--f-mono); fill: var(--muted); }
+.hint { font-size: 12.5px; color: var(--muted); }
+.hint code { font-family: var(--f-mono); background: var(--panel2); padding: 1px 5px; border-radius: 4px; }
+@media (max-width: 900px) { .cols, .split { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div style="display:grid;gap:4px">
+      <h1>net3+ live monitor</h1>
+      <div class="meta"><span class="chip" id="m-channel">channel …</span><span class="chip" id="m-cc">chaincode …</span><span class="chip" id="m-updated">waiting for data</span></div>
+    </div>
+    <span class="live" id="live"><i></i><span id="live-t">connecting</span></span>
+  </header>
+
+  <div id="alerts"></div>
+
+  <section class="section">
+    <div class="section-head"><h2>Proof checks · is the log system working?</h2><span class="mono" id="proof-sum"></span></div>
+    <ul class="proofs" id="proofs"></ul>
+    <div class="hint">Text snapshot for screenshots or your thesis: <a href="/report" target="_blank" style="color:var(--accent)">/report</a></div>
+  </section>
+
+  <section class="section">
+    <div class="section-head"><h2>Log pipeline · generator → file → shipper → ledger</h2><span class="muted mono" id="pipe-sum"></span></div>
+    <div id="pipe"></div>
+  </section>
+
+  <section class="section">
+    <div class="section-head"><h2>Performance · shipper transactions, last 60 s</h2><span class="muted mono" id="perf-sum"></span></div>
+    <div class="tiles" id="tiles"></div>
+    <div class="section-head" style="margin-top:4px"><h2>Throughput · tx/s, 10 s buckets</h2><span class="muted mono" id="tps-now"></span></div>
+    <svg id="tpschart" viewBox="0 0 600 130" preserveAspectRatio="none"></svg>
+    <div class="section-head" style="margin-top:4px"><h2>Container resources</h2><span class="muted mono">docker stats · every 5 s</span></div>
+    <div class="scroll" id="stats"></div>
+  </section>
+
+  <section class="section">
+    <div class="section-head"><h2>Ordering service · Raft</h2><span class="muted mono" id="raft-sum"></span></div>
+    <div class="cols" id="orderers"></div>
+  </section>
+
+  <section class="section">
+    <div class="section-head"><h2>Peers · ledger copies · Org1 has a backup peer</h2><span class="mono" id="sync"></span></div>
+    <div class="cols" id="peers"></div>
+  </section>
+
+  <div class="split">
+    <section class="section">
+      <div class="section-head"><h2>Block height · last 10 min</h2><span class="muted mono" id="rate"></span></div>
+      <svg id="chart" viewBox="0 0 600 150" preserveAspectRatio="none"></svg>
+      <div class="section-head" style="margin-top:6px"><h2 id="world-title">World state · CouchDB per org</h2><span class="muted mono" id="world-sum"></span></div>
+      <div class="scroll" id="world" style="max-height:340px;overflow-y:auto"></div>
+    </section>
+    <section class="section">
+      <div class="section-head"><h2>Live events</h2><span class="muted mono" id="ev-count"></span></div>
+      <ul class="feed" id="feed"></ul>
+    </section>
+  </div>
+
+  <section class="section">
+    <div class="section-head"><h2>Containers</h2><span class="muted mono" id="ctr-sum"></span></div>
+    <div class="ctr" id="ctr"></div>
+  </section>
+</div>
+
+<script>
+const ORG = [1, 2, 3];
+const COLOR = { 1: 'var(--org1)', 2: 'var(--org2)', 3: 'var(--org3)' };
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const short = (h) => h ? h.slice(0, 12) + '…' : '–';
+let last = null, lastBeat = 0;
+
+function render(s) {
+  lastBeat = Date.now();
+  $('m-channel').textContent = 'channel ' + s.channel;
+  $('m-cc').textContent = 'chaincode ' + s.chaincode;
+
+  // alerts
+  const alerts = [];
+  const PL = s.peerList || ORG.map((n) => ({ key: String(n), host: `peer0.org${n}`, n, role: 'primary' }));
+  const pname = (p) => p.host.split('.').slice(0, 2).join('.');
+  const isUp = (p) => !!s.peers[p.key]?.ok;
+  const keys = [...new Set(PL.flatMap((p) => Object.keys(s.world[p.key]?.keys || {})))].sort();
+  const diverged = s.diverged || [];
+  if (diverged.length) alerts.push(['', `World state differs between peers for ${diverged.length} key(s): ${diverged.slice(0, 5).join(', ')}. One CouchDB was changed outside Fabric, or a peer is behind.`]);
+  const ccRunning = s.containers.some((c) => c.name.startsWith('dev-peer') && c.name.includes(s.chaincode + '_') && c.state === 'running');
+  if (s.committed && !ccRunning) alerts.push(['w', `No ${s.chaincode} chaincode container is running. Peers start it again on the next transaction; if a transaction fails, check: docker logs <dev-peer container>`]);
+  PL.forEach((p) => {
+    if (!s.peers[p.key] || isUp(p)) return;
+    const other = PL.find((q) => q.n === p.n && q.key !== p.key && isUp(q));
+    if (other) alerts.push(['w', `${pname(p)} is down. Org${p.n} keeps working through ${pname(other)} (fallback). Start it again and it catches up by itself.`]);
+    else alerts.push(['', `${pname(p)} unreachable and Org${p.n} has no other peer: ${s.peers[p.key].error}`]);
+  });
+  ORG.forEach((n) => { if (s.orderers[n] && !s.orderers[n].ok) alerts.push(['', `orderer${n} unreachable: ${s.orderers[n].error}`]); });
+  const up = ORG.filter((n) => s.orderers[n]?.ok).length;
+  if (s.updatedAt && up < 2) alerts.push(['', `Only ${up} of 3 orderers up. Raft needs 2 for a quorum, so no new blocks can be cut.`]);
+  else if (s.updatedAt && up === 2) alerts.push(['w', 'One orderer down. Raft still has quorum (2 of 3), but there is no fault tolerance left.']);
+  $('alerts').innerHTML = alerts.map(([c, t]) => `<div class="alert ${c}">${esc(t)}</div>`).join('');
+
+  renderProofs(s); renderPipeline(s); renderPerf(s);
+
+  // orderers
+  $('raft-sum').textContent = `leader: ${s.leader ? 'orderer' + s.leader : 'unknown'} · quorum ${up}/3`;
+  $('orderers').innerHTML = ORG.map((n) => {
+    const o = s.orderers[n] || {};
+    const badge = !o.ok ? '<span class="badge b-err">down</span>' : s.leader === n ? '<span class="badge b-lead">leader</span>' : '<span class="badge b-mute">follower</span>';
+    return `<div class="card" style="--c:${COLOR[n]}" data-k="o${n}" data-h="${o.height ?? ''}">
+      <div class="top"><span class="name">orderer${n}.org${n}</span>${badge}</div>
+      <div class="big">${o.ok ? o.height : '–'}<small>blocks</small></div>
+      <div class="kv"><span>status</span><span>${esc(o.status || '–')}</span><span>relation</span><span>${esc(o.relation || '–')}</span><span>port</span><span>${6050 + n * 1000}</span></div>
+    </div>`;
+  }).join('');
+
+  // peers
+  const livePeers = PL.filter(isUp);
+  const inSync = livePeers.length > 0 && new Set(livePeers.map((p) => s.peers[p.key].height + ':' + s.peers[p.key].hash)).size === 1;
+  $('sync').innerHTML = !inSync ? '<span class="badge b-warn">not in sync</span>'
+    : livePeers.length === PL.length ? `<span class="badge b-ok">all ${PL.length} in sync</span>`
+    : `<span class="badge b-warn">${livePeers.length} of ${PL.length} up · in sync</span>`;
+  $('peers').style.gridTemplateColumns = `repeat(auto-fit, minmax(220px, 1fr))`;
+  $('peers').innerHTML = PL.map((pl) => {
+    const n = pl.n;
+    const p = s.peers[pl.key] || {};
+    const inst = s.installed[pl.key];
+    const appr = s.approved[n];
+    const committed = s.committed;
+    const hasCode = inst && inst.some((l) => l.startsWith(s.chaincode + '_'));
+    const ccState = committed && hasCode ? `<span class="badge b-ok">committed v${esc(committed.version)}</span>`
+      : committed ? '<span class="badge b-warn">not installed here</span>'
+      : appr ? `<span class="badge b-warn">approved seq ${appr.sequence}</span>`
+      : inst && inst.length ? '<span class="badge b-warn">installed</span>' : '<span class="badge b-mute">not installed</span>';
+    const role = pl.role === 'backup' ? '<span class="badge b-mute">backup</span> ' : '';
+    return `<div class="card" style="--c:${COLOR[n]}" data-k="p${pl.key}" data-h="${p.height ?? ''}">
+      <div class="top"><span class="name">${esc(pname(pl))}</span><span>${role}${p.ok ? '<span class="badge b-ok">up</span>' : '<span class="badge b-err">down</span>'}</span></div>
+      <div class="big">${p.ok ? p.height : '–'}<small>height</small></div>
+      <div class="kv"><span>last block</span><span title="${esc(p.hash)}">${short(p.hash)}</span>
+      <span>installed</span><span>${inst && inst.length ? esc(inst.join(', ')) : '–'}</span>
+      <span>Org${n}MSP approval</span><span>${appr ? `v${esc(appr.version)} seq ${appr.sequence}` : '–'}</span>
+      <span>${esc(s.chaincode)}</span><span>${ccState}</span></div>
+    </div>`;
+  }).join('');
+
+  // flash cards whose height changed
+  document.querySelectorAll('[data-k]').forEach((el) => {
+    const k = el.dataset.k, h = el.dataset.h;
+    if (last && last[k] !== undefined && last[k] !== h) el.classList.add('flash');
+    (last ||= {})[k] = h;
+  });
+
+  // chart
+  drawChart(s.history);
+
+  // world state table: one row per key, one column per org
+  $('world-title').textContent = `World state · ${s.chaincode} · CouchDB per peer`;
+  $('world-sum').textContent = keys.length ? `${keys.length} keys · ${diverged.length ? diverged.length + ' differ' : 'all match'}` : '';
+  $('world').innerHTML = keys.length ? `<table><thead><tr><th>key</th>${PL.map((p) => `<th style="color:${COLOR[p.n]}">${esc(pname(p))}${isUp(p) ? '' : ' (down)'}</th>`).join('')}<th>value</th></tr></thead><tbody>${
+    keys.slice(-200).map((k) => {
+      const vals = PL.map((p) => s.world[p.key]?.keys?.[k]);
+      const bad = diverged.includes(k);
+      const first = vals.find(Boolean);
+      return `<tr><td class="mono">${esc(k)}</td>${vals.map((v) => `<td class="mono ${bad ? 'bad' : ''}">${v ? esc(v.ver) + ' · ' + esc(v.h) : 'missing'}</td>`).join('')}<td class="mono muted" style="white-space:normal;min-width:260px">${esc(first?.preview)}</td></tr>`;
+    }).join('')}</tbody></table>`
+    : `<div class="empty">No keys in <code>${esc(s.chaincode)}</code> yet. Rows appear as transactions commit.</div>`;
+
+  // feed
+  $('ev-count').textContent = s.events.length + ' events';
+  $('feed').innerHTML = s.events.map((e) => `<li class="${e.level}"><time>${new Date(e.ts).toLocaleTimeString([], { hour12: false })}</time><i></i><span>${esc(e.text)}</span></li>`).join('');
+
+  // containers
+  const running = s.containers.filter((c) => c.state === 'running').length;
+  $('ctr-sum').textContent = `${running}/${s.containers.length} running`;
+  $('ctr').innerHTML = s.containers.map((c) => `<div title="${esc(c.image)}"><i class="dot ${esc(c.state)}"></i><span>${esc(c.name)}</span><small>${esc(c.status)}</small></div>`).join('');
+}
+
+const ago = (t) => { if (!t) return 'never'; const d = Math.round((Date.now() - t) / 1000); return d < 60 ? d + 's ago' : Math.round(d / 60) + 'm ago'; };
+
+function renderProofs(s) {
+  const P = s.proofs || [];
+  const pass = P.filter((x) => x.ok).length;
+  $('proof-sum').innerHTML = P.length ? `<span class="badge ${pass === P.length ? 'b-ok' : 'b-err'}">${pass}/${P.length} pass</span>` : '';
+  $('proofs').innerHTML = P.map((x) => `<li class="${x.ok ? '' : 'fail'}"><span class="mark">${x.ok ? '✓' : '✗'}</span><div><b>${esc(x.title)}</b><span>${esc(x.detail)}</span></div></li>`).join('');
+}
+
+function renderPipeline(s) {
+  const st = s.pipeline?.streams || [];
+  $('pipe-sum').textContent = st.length ? `${st.length} stream(s)` : '';
+  if (!st.length) {
+    $('pipe').innerHTML = `<div class="empty">No streams yet. Start one:<br><code>node generator.js demo/app.log</code> and <code>node shipper.js ship demo/app.log app --follow</code> in ~/fabric-log/shipper</div>`;
+    return;
+  }
+  $('pipe').innerHTML = `<div class="scroll"><table><thead><tr><th>source</th><th>log file</th><th>generator</th><th>shipper</th><th>lines in file</th><th>shipped</th><th>on-chain</th><th>backlog</th><th>last verify</th></tr></thead><tbody>${
+    st.map((x) => {
+      const r = x.report;
+      const vr = !r ? '<span class="badge b-mute">not run</span>'
+        : r.valid ? `<span class="badge b-ok">ok ${r.ok}/${r.lines}</span> <span class="muted">${ago(r.t)}</span>`
+        : `<span class="badge b-err">tampered</span> <span class="muted">lines ${esc([...r.tampered, ...r.missing, ...r.deleted].slice(0, 6).join(', '))} · ${ago(r.t)}</span>`;
+      const prog = x.lines ? Math.round(100 * x.shipped / x.lines) : 0;
+      return `<tr><td class="mono">${esc(x.source)}</td><td class="mono muted">${esc(x.file)}</td>
+        <td>${x.growing ? '<span class="badge b-ok">writing</span>' : '<span class="badge b-mute">idle</span>'}</td>
+        <td>${x.active ? '<span class="badge b-ok">shipping</span>' : `<span class="badge b-mute">idle</span> <span class="muted">${ago(x.lastTx)}</span>`}</td>
+        <td class="mono">${x.lines ?? '–'}</td>
+        <td class="mono">${x.shipped} <div class="bar" style="width:80px;display:inline-block;vertical-align:middle;margin-left:6px"><i style="width:${prog}%"></i></div></td>
+        <td class="mono ${x.onChain < x.shipped ? 'bad' : ''}">${x.onChain}</td>
+        <td class="mono ${x.backlog > 20 ? 'bad' : ''}">${x.backlog ?? '–'}</td><td>${vr}</td></tr>`;
+    }).join('')}</tbody></table></div>`;
+}
+
+function renderPerf(s) {
+  const p = s.perf || {};
+  const bc = ORG.map((n) => { const a = p.blockCommit?.[n] || []; return a.length ? Math.round(a.reduce((x, y) => x + y.ms, 0) / a.length) : null; });
+  const tile = (lbl, val, unit, sub) => `<div class="tile"><span class="lbl">${lbl}</span><span class="val">${val ?? '–'}${val != null && unit ? `<small>${unit}</small>` : ''}</span>${sub ? `<span class="sub">${sub}</span>` : ''}</div>`;
+  $('perf-sum').textContent = `${p.ok ?? 0} ok · ${p.failed ?? 0} failed (all time)`;
+  $('tiles').innerHTML = [
+    tile('Throughput', p.tps, 'tx/s'),
+    tile('Latency p50', p.p50, 'ms', 'submit → committed'),
+    tile('Latency p95', p.p95, 'ms', `max ${p.max ?? '–'} ms`),
+    tile('Endorse avg', p.endorseAvg, 'ms', '2-of-3 orgs sign'),
+    tile('Order + commit avg', p.commitAvg, 'ms', 'Raft block → peers'),
+    tile('Peer block commit', bc.some((x) => x != null) ? Math.max(...bc.filter((x) => x != null)) : null, 'ms', bc.map((x, i) => `org${i + 1} ${x ?? '–'}`).join(' · ')),
+    tile('Failures', p.failed ?? 0, '', p.lastErr ? `${esc(p.lastErr.id)}: ${esc(p.lastErr.err).slice(0, 60)}` : 'none'),
+  ].join('');
+  drawTps(p.series || []);
+  const stats = p.stats || [];
+  $('stats').innerHTML = stats.length ? `<table><thead><tr><th>container</th><th>cpu</th><th>memory</th><th>net in / out</th><th>disk read / write</th></tr></thead><tbody>${
+    stats.map((c) => `<tr><td class="mono">${esc(c.name)}</td><td class="mono"><div class="bar" style="width:70px;display:inline-block;vertical-align:middle;margin-right:8px"><i style="width:${Math.min(100, c.cpu)}%"></i></div>${c.cpu.toFixed(1)}%</td><td class="mono">${esc(c.mem)}</td><td class="mono muted">${esc(c.net)}</td><td class="mono muted">${esc(c.disk)}</td></tr>`).join('')}</tbody></table>`
+    : '<div class="empty">waiting for docker stats…</div>';
+}
+
+function drawTps(series) {
+  const svg = $('tpschart'), W = 600, H = 130, P = { l: 34, r: 8, t: 10, b: 20 };
+  const nowT = Date.now(), span = 10 * 60 * 1000;
+  const pts = series.filter((x) => x.t > nowT - span);
+  if (!pts.length) { svg.innerHTML = ''; return; }
+  const hi = Math.max(1, ...pts.map((x) => x.tps)) * 1.15;
+  const x = (t) => P.l + (W - P.l - P.r) * (1 - (nowT - t) / span);
+  const y = (v) => H - P.b - (H - P.t - P.b) * v / hi;
+  const d = pts.map((q, i) => `${i ? 'L' : 'M'}${x(q.t)},${y(q.tps)}`).join(' ');
+  const ticks = [0, +(hi / 2).toFixed(1), +hi.toFixed(1)];
+  svg.innerHTML = `${ticks.map((t) => `<line x1="${P.l}" x2="${W - P.r}" y1="${y(t)}" y2="${y(t)}" stroke="var(--line)"/><text x="${P.l - 6}" y="${y(t) + 4}" text-anchor="end">${t}</text>`).join('')}
+    <text x="${P.l}" y="${H - 4}">−10 min</text><text x="${W - P.r}" y="${H - 4}" text-anchor="end">now</text>
+    <path d="${d} V${H - P.b} H${x(pts[0].t)} Z" fill="var(--ok)" fill-opacity=".12"/>
+    <path d="${d}" fill="none" stroke="var(--ok)" stroke-width="2" vector-effect="non-scaling-stroke"/>`;
+  const last = pts[pts.length - 1];
+  $('tps-now').textContent = `now ${last.tps} tx/s${last.p95 != null ? ' · p95 ' + last.p95 + ' ms' : ''}`;
+}
+
+function drawChart(hist) {
+  const svg = $('chart'), W = 600, H = 150, P = { l: 34, r: 8, t: 10, b: 20 };
+  const nowT = Date.now(), span = 10 * 60 * 1000;
+  const pts = hist.filter((p) => p.t > nowT - span);
+  if (!pts.length) { svg.innerHTML = ''; return; }
+  const maxH = Math.max(...pts.map((p) => p.h)), minH = Math.min(...pts.map((p) => p.h));
+  const lo = Math.max(0, minH - 1), hi = Math.max(maxH + 1, lo + 2);
+  const x = (t) => P.l + (W - P.l - P.r) * (1 - (nowT - t) / span);
+  const y = (h) => H - P.b - (H - P.t - P.b) * (h - lo) / (hi - lo);
+  let d = `M${x(pts[0].t)},${y(pts[0].h)}`;
+  for (let i = 1; i < pts.length; i++) d += ` H${x(pts[i].t)} V${y(pts[i].h)}`;
+  const area = `${d} V${H - P.b} H${x(pts[0].t)} Z`;
+  const ticks = [lo, Math.round((lo + hi) / 2), hi];
+  const last = pts[pts.length - 1];
+  svg.innerHTML = `
+    ${ticks.map((t) => `<line x1="${P.l}" x2="${W - P.r}" y1="${y(t)}" y2="${y(t)}" stroke="var(--line)" stroke-width="1"/><text x="${P.l - 6}" y="${y(t) + 4}" text-anchor="end">${t}</text>`).join('')}
+    <text x="${P.l}" y="${H - 4}">−10 min</text><text x="${W - P.r}" y="${H - 4}" text-anchor="end">now</text>
+    <path d="${area}" fill="var(--accent)" fill-opacity=".12"/>
+    <path d="${d}" fill="none" stroke="var(--accent)" stroke-width="2" vector-effect="non-scaling-stroke"/>
+    <circle cx="${x(last.t)}" cy="${y(last.h)}" r="4" fill="var(--accent)"/>`;
+  const first = pts[0];
+  const mins = (last.t - first.t) / 60000;
+  $('rate').textContent = mins > 0.5 ? `${((last.h - first.h) / mins).toFixed(1)} blocks/min` : '';
+}
+
+function connect() {
+  const es = new EventSource('/events');
+  es.onopen = () => { $('live').classList.add('on'); $('live-t').textContent = 'live'; };
+  es.onmessage = (e) => render(JSON.parse(e.data));
+  es.onerror = () => { $('live').classList.remove('on'); $('live-t').textContent = 'reconnecting'; };
+}
+setInterval(() => {
+  if (!lastBeat) return;
+  const s = Math.round((Date.now() - lastBeat) / 1000);
+  $('m-updated').textContent = s < 3 ? 'updated just now' : `updated ${s}s ago`;
+}, 1000);
+connect();
+</script>
+</body>
+</html>

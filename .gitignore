@@ -1,0 +1,38 @@
+# --- secrets / generated crypto (NEVER commit) ---
+**/organizations/
+**/channel-artifacts/
+*_sk
+*.key
+*.pem
+.env*
+**/msp/
+**/tls/
+
+# --- upstream / reinstallable ---
+fabric-samples/
+install-fabric.sh
+node_modules/
+vendor/
+
+# --- thesis (kept private) ---
+report/
+
+# --- archives, backups, runtime output ---
+*.tgz
+*.tar.gz
+*.bak*
+backup-*.json
+*.log
+*.offset
+*.shipped
+*.out
+demo-history/
+shipper/live/
+shipper/logs/
+shipper/metrics.jsonl
+shipper/reports/
+explorer/incidents.json
+.DS_Store
+
+# keep the synthetic demo inputs
+!sample-logs/*.log

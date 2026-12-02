@@ -1,0 +1,50 @@
+# Caliper benchmark for logcc on net3.
+# Write rounds step the send rate up to find where latency climbs / failures start.
+test:
+  name: logcc-benchmark
+  description: Throughput and latency of StoreLog (write) and VerifyLog (read) on net3 (3 orgs, Raft, 2-of-3 endorsement)
+  workers:
+    number: 4
+  rounds:
+    - label: StoreLog-10tps
+      description: write, fixed 10 tx/s
+      txDuration: 30
+      rateControl: { type: fixed-rate, opts: { tps: 10 } }
+      workload: { module: workload/storeLog.js }
+    - label: StoreLog-25tps
+      description: write, fixed 25 tx/s
+      txDuration: 30
+      rateControl: { type: fixed-rate, opts: { tps: 25 } }
+      workload: { module: workload/storeLog.js }
+    - label: StoreLog-50tps
+      description: write, fixed 50 tx/s
+      txDuration: 30
+      rateControl: { type: fixed-rate, opts: { tps: 50 } }
+      workload: { module: workload/storeLog.js }
+    - label: StoreLog-100tps
+      description: write, fixed 100 tx/s (stress)
+      txDuration: 30
+      rateControl: { type: fixed-rate, opts: { tps: 100 } }
+      workload: { module: workload/storeLog.js }
+    - label: VerifyLog-100tps
+      description: read-only query, fixed 100 tx/s
+      txDuration: 30
+      rateControl: { type: fixed-rate, opts: { tps: 100 } }
+      workload: { module: workload/verifyLog.js, arguments: { seeds: 10 } }
+
+# CPU / memory / network / disk of every Fabric container, sampled during each round
+monitors:
+  resource:
+    - module: docker
+      options:
+        interval: 5
+        containers:
+          - /peer0.org1.sugar.com
+          - /peer0.org2.sugar.com
+          - /peer0.org3.sugar.com
+          - /orderer1.org1.sugar.com
+          - /orderer2.org2.sugar.com
+          - /orderer3.org3.sugar.com
+          - /couchdb0
+          - /couchdb1
+          - /couchdb2

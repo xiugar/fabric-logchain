@@ -1,0 +1,197 @@
+Organizations:
+  - &Org1
+    Name: Org1MSP
+    ID: Org1MSP
+    MSPDir: ../organizations/peerOrganizations/org1.sugar.com/msp
+    Policies:
+      Readers:
+        Type: Signature
+        Rule: "OR('Org1MSP.admin', 'Org1MSP.peer', 'Org1MSP.client', 'Org1MSP.orderer')"
+      Writers:
+        Type: Signature
+        Rule: "OR('Org1MSP.admin', 'Org1MSP.client', 'Org1MSP.orderer')"
+      Admins:
+        Type: Signature
+        Rule: "OR('Org1MSP.admin')"
+      Endorsement:
+        Type: Signature
+        Rule: "OR('Org1MSP.peer')"
+    OrdererEndpoints:
+      - orderer1.org1.sugar.com:7050
+    AnchorPeers:
+      - Host: peer0.org1.sugar.com
+        Port: 7051
+
+  - &Org2
+    Name: Org2MSP
+    ID: Org2MSP
+    MSPDir: ../organizations/peerOrganizations/org2.sugar.com/msp
+    Policies:
+      Readers:
+        Type: Signature
+        Rule: "OR('Org2MSP.admin', 'Org2MSP.peer', 'Org2MSP.client', 'Org2MSP.orderer')"
+      Writers:
+        Type: Signature
+        Rule: "OR('Org2MSP.admin', 'Org2MSP.client', 'Org2MSP.orderer')"
+      Admins:
+        Type: Signature
+        Rule: "OR('Org2MSP.admin')"
+      Endorsement:
+        Type: Signature
+        Rule: "OR('Org2MSP.peer')"
+    OrdererEndpoints:
+      - orderer2.org2.sugar.com:8050
+    AnchorPeers:
+      - Host: peer0.org2.sugar.com
+        Port: 9051
+
+  - &Org3
+    Name: Org3MSP
+    ID: Org3MSP
+    MSPDir: ../organizations/peerOrganizations/org3.sugar.com/msp
+    Policies:
+      Readers:
+        Type: Signature
+        Rule: "OR('Org3MSP.admin', 'Org3MSP.peer', 'Org3MSP.client', 'Org3MSP.orderer')"
+      Writers:
+        Type: Signature
+        Rule: "OR('Org3MSP.admin', 'Org3MSP.client', 'Org3MSP.orderer')"
+      Admins:
+        Type: Signature
+        Rule: "OR('Org3MSP.admin')"
+      Endorsement:
+        Type: Signature
+        Rule: "OR('Org3MSP.peer')"
+    OrdererEndpoints:
+      - orderer3.org3.sugar.com:9050
+    AnchorPeers:
+      - Host: peer0.org3.sugar.com
+        Port: 11051
+
+Capabilities:
+  Channel: &ChannelCapabilities
+    V2_0: true
+  Orderer: &OrdererCapabilities
+    V2_0: true
+  Application: &ApplicationCapabilities
+    V2_5: true
+
+Application: &ApplicationDefaults
+  Organizations:
+  Policies:
+    Readers:
+      Type: ImplicitMeta
+      Rule: "ANY Readers"
+    Writers:
+      Type: ImplicitMeta
+      Rule: "ANY Writers"
+    Admins:
+      Type: ImplicitMeta
+      Rule: "MAJORITY Admins"
+    LifecycleEndorsement:
+      Type: ImplicitMeta
+      Rule: "MAJORITY Endorsement"
+    Endorsement:
+      Type: ImplicitMeta
+      Rule: "MAJORITY Endorsement"
+  Capabilities:
+    <<: *ApplicationCapabilities
+
+Orderer: &OrdererDefaults
+  BatchTimeout: 2s
+  BatchSize:
+    MaxMessageCount: 10
+    AbsoluteMaxBytes: 99 MB
+    PreferredMaxBytes: 512 KB
+  Organizations:
+  Policies:
+    Readers:
+      Type: ImplicitMeta
+      Rule: "ANY Readers"
+    Writers:
+      Type: ImplicitMeta
+      Rule: "ANY Writers"
+    Admins:
+      Type: ImplicitMeta
+      Rule: "MAJORITY Admins"
+    BlockValidation:
+      Type: ImplicitMeta
+      Rule: "ANY Writers"
+
+Channel: &ChannelDefaults
+  Policies:
+    Readers:
+      Type: ImplicitMeta
+      Rule: "ANY Readers"
+    Writers:
+      Type: ImplicitMeta
+      Rule: "ANY Writers"
+    Admins:
+      Type: ImplicitMeta
+      Rule: "MAJORITY Admins"
+  Capabilities:
+    <<: *ChannelCapabilities
+
+Profiles:
+  ChannelUsingRaft:
+    <<: *ChannelDefaults
+    Orderer:
+      <<: *OrdererDefaults
+      OrdererType: etcdraft
+      EtcdRaft:
+        Consenters:
+          - Host: orderer1.org1.sugar.com
+            Port: 7050
+            ClientTLSCert: ../organizations/peerOrganizations/org1.sugar.com/orderers/orderer1.org1.sugar.com/tls/server.crt
+            ServerTLSCert: ../organizations/peerOrganizations/org1.sugar.com/orderers/orderer1.org1.sugar.com/tls/server.crt
+          - Host: orderer2.org2.sugar.com
+            Port: 8050
+            ClientTLSCert: ../organizations/peerOrganizations/org2.sugar.com/orderers/orderer2.org2.sugar.com/tls/server.crt
+            ServerTLSCert: ../organizations/peerOrganizations/org2.sugar.com/orderers/orderer2.org2.sugar.com/tls/server.crt
+          - Host: orderer3.org3.sugar.com
+            Port: 9050
+            ClientTLSCert: ../organizations/peerOrganizations/org3.sugar.com/orderers/orderer3.org3.sugar.com/tls/server.crt
+            ServerTLSCert: ../organizations/peerOrganizations/org3.sugar.com/orderers/orderer3.org3.sugar.com/tls/server.crt
+      Organizations:
+        - *Org1
+        - *Org2
+        - *Org3
+      Capabilities: *OrdererCapabilities
+    Application:
+      <<: *ApplicationDefaults
+      Organizations:
+        - *Org1
+        - *Org2
+        - *Org3
+      Capabilities: *ApplicationCapabilities
+
+  # L2 in the diagram: same 3 Raft orderers, but only Org3 is a channel member
+  Org3OnlyChannel:
+    <<: *ChannelDefaults
+    Orderer:
+      <<: *OrdererDefaults
+      OrdererType: etcdraft
+      EtcdRaft:
+        Consenters:
+          - Host: orderer1.org1.sugar.com
+            Port: 7050
+            ClientTLSCert: ../organizations/peerOrganizations/org1.sugar.com/orderers/orderer1.org1.sugar.com/tls/server.crt
+            ServerTLSCert: ../organizations/peerOrganizations/org1.sugar.com/orderers/orderer1.org1.sugar.com/tls/server.crt
+          - Host: orderer2.org2.sugar.com
+            Port: 8050
+            ClientTLSCert: ../organizations/peerOrganizations/org2.sugar.com/orderers/orderer2.org2.sugar.com/tls/server.crt
+            ServerTLSCert: ../organizations/peerOrganizations/org2.sugar.com/orderers/orderer2.org2.sugar.com/tls/server.crt
+          - Host: orderer3.org3.sugar.com
+            Port: 9050
+            ClientTLSCert: ../organizations/peerOrganizations/org3.sugar.com/orderers/orderer3.org3.sugar.com/tls/server.crt
+            ServerTLSCert: ../organizations/peerOrganizations/org3.sugar.com/orderers/orderer3.org3.sugar.com/tls/server.crt
+      Organizations:
+        - *Org1
+        - *Org2
+        - *Org3
+      Capabilities: *OrdererCapabilities
+    Application:
+      <<: *ApplicationDefaults
+      Organizations:
+        - *Org3
+      Capabilities: *ApplicationCapabilities

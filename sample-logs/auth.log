@@ -1,0 +1,20 @@
+2026-10-20T08:58:02.114+08:00 core-bank-01 sshd[2213]: Accepted publickey for opsadmin from 10.20.1.15 port 52144 ssh2: ED25519 SHA256:q3Vb4N2pZ0yGkT7XwE1sA9fR6hJ8mU5cL2dK0iO4nPs
+2026-10-20T08:58:02.131+08:00 core-bank-01 sshd[2213]: pam_unix(sshd:session): session opened for user opsadmin(uid=1001) by (uid=0)
+2026-10-20T09:03:47.502+08:00 core-bank-01 sudo:   opsadmin : TTY=pts/0 ; PWD=/home/opsadmin ; USER=root ; COMMAND=/usr/bin/systemctl restart core-banking
+2026-10-20T09:15:10.009+08:00 core-bank-01 sshd[2390]: Invalid user oracle from 203.0.113.47 port 41022
+2026-10-20T09:15:10.412+08:00 core-bank-01 sshd[2390]: Failed password for invalid user oracle from 203.0.113.47 port 41022 ssh2
+2026-10-20T09:15:12.877+08:00 core-bank-01 sshd[2392]: Failed password for root from 203.0.113.47 port 41030 ssh2
+2026-10-20T09:15:15.203+08:00 core-bank-01 sshd[2394]: Failed password for root from 203.0.113.47 port 41036 ssh2
+2026-10-20T09:15:17.661+08:00 core-bank-01 sshd[2396]: Failed password for root from 203.0.113.47 port 41044 ssh2
+2026-10-20T09:15:17.662+08:00 core-bank-01 sshd[2396]: error: maximum authentication attempts exceeded for root from 203.0.113.47 port 41044 ssh2 [preauth]
+2026-10-20T09:15:20.004+08:00 core-bank-01 fail2ban.actions[812]: NOTICE [sshd] Ban 203.0.113.47
+2026-10-20T10:22:31.770+08:00 core-bank-01 sshd[2581]: Accepted password for t.bat-erdene from 10.20.3.88 port 60211 ssh2
+2026-10-20T10:24:05.318+08:00 core-bank-01 sudo: t.bat-erdene : TTY=pts/1 ; PWD=/home/t.bat-erdene ; USER=root ; COMMAND=/usr/sbin/useradd -m -s /bin/bash svc_backup2
+2026-10-20T10:24:05.402+08:00 core-bank-01 useradd[2602]: new user: name=svc_backup2, UID=1007, GID=1007, home=/home/svc_backup2, shell=/bin/bash
+2026-10-20T10:25:40.951+08:00 core-bank-01 sudo: t.bat-erdene : TTY=pts/1 ; PWD=/home/t.bat-erdene ; USER=root ; COMMAND=/usr/sbin/usermod -aG sudo svc_backup2
+2026-10-20T10:31:12.226+08:00 core-bank-01 sudo: t.bat-erdene : TTY=pts/1 ; PWD=/var/log ; USER=root ; COMMAND=/usr/bin/truncate -s 0 /var/log/core-banking/audit.log
+2026-10-20T10:31:58.840+08:00 core-bank-01 sudo: t.bat-erdene : TTY=pts/1 ; PWD=/var/log ; USER=root ; COMMAND=/usr/bin/sed -i /svc_backup2/d /var/log/auth.log
+2026-10-20T10:33:04.117+08:00 core-bank-01 sshd[2581]: pam_unix(sshd:session): session closed for user t.bat-erdene
+2026-10-20T11:47:19.503+08:00 core-bank-01 sshd[2766]: Accepted password for svc_backup2 from 198.51.100.23 port 50311 ssh2
+2026-10-20T11:47:44.090+08:00 core-bank-01 sudo: svc_backup2 : TTY=pts/2 ; PWD=/home/svc_backup2 ; USER=root ; COMMAND=/usr/bin/scp /data/exports/customers_2026Q3.csv backup@198.51.100.23:/tmp/
+2026-10-20T11:52:10.662+08:00 core-bank-01 sshd[2766]: pam_unix(sshd:session): session closed for user svc_backup2

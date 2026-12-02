@@ -1,0 +1,6 @@
+{
+  "index": { "fields": ["source", "timestamp"] },
+  "ddoc": "sourceTsDoc",
+  "name": "sourceTs",
+  "type": "json"
+}

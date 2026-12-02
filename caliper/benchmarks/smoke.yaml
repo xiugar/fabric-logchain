@@ -1,0 +1,27 @@
+test:
+  name: logcc-smoke
+  workers: { number: 1 }
+  rounds:
+    - label: StoreLog-smoke
+      txNumber: 10
+      rateControl: { type: fixed-rate, opts: { tps: 5 } }
+      workload: { module: workload/storeLog.js }
+    - label: VerifyLog-smoke
+      txNumber: 20
+      rateControl: { type: fixed-rate, opts: { tps: 10 } }
+      workload: { module: workload/verifyLog.js, arguments: { seeds: 3 } }
+monitors:
+  resource:
+    - module: docker
+      options:
+        interval: 5
+        containers:
+          - /peer0.org1.sugar.com
+          - /peer0.org2.sugar.com
+          - /peer0.org3.sugar.com
+          - /orderer1.org1.sugar.com
+          - /orderer2.org2.sugar.com
+          - /orderer3.org3.sugar.com
+          - /couchdb0
+          - /couchdb1
+          - /couchdb2

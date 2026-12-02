@@ -1,0 +1,11 @@
+{
+  "name": "log-shipper",
+  "version": "1.0.0",
+  "description": "Hashes log lines and records them on net3 via the logcc chaincode",
+  "main": "shipper.js",
+  "engines": { "node": ">=20" },
+  "dependencies": {
+    "@grpc/grpc-js": "^1.14.4",
+    "@hyperledger/fabric-gateway": "^1.10.0"
+  }
+}

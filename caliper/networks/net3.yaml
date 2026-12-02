@@ -1,0 +1,21 @@
+# Caliper network config: which channel/chaincode to test and which identity signs.
+name: net3
+version: "2.0.0"
+caliper:
+  blockchain: fabric
+channels:
+  - channelName: logchannel
+    contracts:
+      - id: logcc
+organizations:
+  - mspid: Org1MSP
+    identities:
+      certificates:
+        - name: User1
+          clientPrivateKey:
+            path: /Users/xiu/fabric-log/net3/organizations/peerOrganizations/org1.sugar.com/users/User1@org1.sugar.com/msp/keystore/5fb387bf57e1b650aae98cfdf5ad743bce32060f144490a0afd93ddff0fe9de2_sk
+          clientSignedCert:
+            path: /Users/xiu/fabric-log/net3/organizations/peerOrganizations/org1.sugar.com/users/User1@org1.sugar.com/msp/signcerts/cert.pem
+    connectionProfile:
+      path: networks/connection-org1.yaml
+      discover: true

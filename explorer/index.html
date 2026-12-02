@@ -1,0 +1,335 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>net3 ledger explorer</title>
+<link rel="icon" href="data:,">
+<style>
+/* White theme, for screens, projectors and report screenshots. Red/amber/green only ever mean a state. */
+:root {
+  --bg:#ffffff; --panel:#ffffff; --panel2:#f5f7fa; --fg:#14202b; --muted:#55636f; --line:#d5dde5;
+  --accent:#0b6e7a; --org1:#2563c9; --org2:#a85b00; --org3:#7a3fc4;
+  --data:#2a78d6; --network:#008300; --seal:#4a3aa7;
+  --ok:#17693c; --warn:#805000; --err:#b8232a;
+  --f-display:"IBM Plex Sans Condensed","Arial Narrow",sans-serif; --f-body:"IBM Plex Sans",system-ui,sans-serif; --f-mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+  color-scheme:light;
+}
+html{font-size:clamp(17px,calc(10px + .55vw),32px)}
+*{box-sizing:border-box} [hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--fg);font:0.875rem/1.5 var(--f-body)}
+.wrap{padding:1.25rem clamp(1rem,2vw,3rem) 3.75rem;display:grid;gap:1rem}
+.wrap>*,main>section,main{min-width:0}
+h1,h2,h3{margin:0;font-family:var(--f-display);font-weight:600} h1{font-size:1.625rem} h2{font-size:1.125rem} h3{font-size:0.9375rem}
+.mono{font-family:var(--f-mono);font-size:0.75rem}.muted{color:var(--muted)}.wrapany{overflow-wrap:anywhere}
+header,.head{display:flex;flex-wrap:wrap;gap:0.5rem 1rem;justify-content:space-between;align-items:center}
+nav{display:flex;gap:0.25rem;border-bottom:1px solid var(--line);overflow-x:auto}
+nav a{color:var(--muted);text-decoration:none;padding:0.625rem 0.875rem;border-bottom:2px solid transparent;font-weight:500;white-space:nowrap}
+nav a[aria-current]{color:var(--fg);border-color:var(--accent)}
+a{color:var(--accent)} :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+main>section{display:grid;gap:1rem}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:0.625rem;padding:1rem;display:grid;gap:0.75rem;min-width:0;align-content:start}
+.grid{display:grid;gap:0.75rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,15.625rem),1fr))}
+.card{background:var(--panel2);border-radius:0.5rem;padding:0.75rem 0.875rem;display:grid;gap:0.375rem;min-width:0;align-content:start;border-top:0.1875rem solid var(--c,var(--line))}
+.big{font:600 1.875rem/1.1 var(--f-display)}
+.badge{display:inline-flex;gap:0.3125rem;align-items:center;font:500 0.75rem/1 var(--f-mono);padding:0.3125rem 0.5rem;border-radius:0.3125rem;white-space:nowrap;background:var(--line);color:var(--fg)}
+.s-ok{background:#e3f4ea;color:var(--ok)}.s-warn{background:#fdf0d8;color:var(--warn)}.s-err{background:#fde6e7;color:var(--err)}
+.banner{border:1px solid var(--bc,var(--line));border-left-width:0.3125rem;border-radius:0.625rem;padding:0.875rem 1rem;background:var(--panel);display:grid;gap:0.5rem}
+.banner.ok{--bc:var(--ok)}.banner.warn{--bc:var(--warn)}.banner.err{--bc:var(--err)}
+.chips{display:flex;flex-wrap:wrap;gap:0.375rem}
+.flow{display:grid;grid-template-columns:1fr 1.375rem 1fr 1.375rem 2.6fr;gap:0.5rem;align-items:stretch}
+.flow>.arrow{align-self:center;text-align:center;color:var(--muted);font-size:1.25rem}
+.stage{display:grid;gap:0.5rem;align-content:start;min-width:0}
+.node{background:var(--panel2);border-radius:0.5rem;border-left:0.1875rem solid var(--c,var(--line));padding:0.5rem 0.625rem;display:grid;gap:0.25rem;min-width:0}
+.node .head{gap:0.25rem 0.5rem}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:0.5rem}
+.chain{display:flex;overflow-x:auto;padding:0.25rem 2px 0.5rem;align-items:stretch}
+.block{flex:1 0 10.5rem;background:var(--panel2);color:inherit;font:inherit;border:1px solid var(--line);border-top:0.25rem solid var(--k);border-radius:0.5rem;padding:0.625rem;text-align:left;display:grid;gap:0.25rem;align-content:start;cursor:pointer}
+.block:hover,.block[aria-current]{border-color:var(--accent);border-top-color:var(--k)}
+.link{flex:0 0 2.125rem;display:grid;place-content:center;text-align:center;font:500 0.6875rem/1.2 var(--f-mono);color:var(--ok)}.link.bad{color:var(--err)}
+@keyframes fresh{from{background:#b5e3e8;transform:translateY(-.5rem)}to{background:var(--panel2);transform:none}}
+.block.fresh{animation:fresh 1.6s ease-out}
+@media(prefers-reduced-motion:reduce){.block.fresh{animation:none;border-color:var(--accent)}}
+#map{width:100%;display:block;cursor:pointer}
+.legend{display:flex;flex-wrap:wrap;gap:0.375rem 1rem;font-size:0.7812rem;color:var(--muted)}
+.legend span{display:inline-flex;gap:0.375rem;align-items:center}.legend i{width:0.625rem;height:0.625rem;border-radius:2px;background:var(--k)}
+#tip{position:fixed;z-index:9;pointer-events:none;background:#fff;box-shadow:0 2px 10px rgba(20,32,43,.15);border:1px solid var(--line);border-radius:0.375rem;padding:0.4375rem 0.625rem;font-size:0.7812rem;max-width:17.5rem}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:0.8125rem;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:0.4375rem 0.625rem;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:0.75rem;font-weight:500;color:var(--muted);white-space:nowrap}
+.num{text-align:right}
+.bar{height:0.5rem;width:100%;min-width:5.625rem}.bar i{display:block;height:100%;min-width:2px;background:var(--data);border-radius:0 0.25rem 0.25rem 0}
+.filters{display:flex;flex-wrap:wrap;gap:0.5rem}
+input,select,.btn{background:var(--panel2);border:1px solid var(--line);color:var(--fg);border-radius:0.375rem;padding:0.4375rem 0.625rem;font:inherit;max-width:100%}
+.btn{cursor:pointer}.btn:disabled{opacity:.45;cursor:default}
+.rowlink{background:none;border:0;color:var(--accent);font:0.75rem var(--f-mono);padding:0;cursor:pointer;text-align:left;overflow-wrap:anywhere}
+pre{margin:0;font:0.75rem/1.5 var(--f-mono);white-space:pre-wrap;overflow-wrap:anywhere}
+.diff{color:var(--err);font-weight:600}
+.threat{border-top:0;border-left:0.25rem solid var(--c)}
+.threat ul{margin:0;padding-left:1.125rem;font-size:0.8125rem}.threat li{overflow-wrap:anywhere}
+details summary{cursor:pointer;color:var(--accent);font-size:0.8125rem}
+dl{display:grid;grid-template-columns:auto 1fr;gap:0.25rem 0.875rem;margin:0;font-size:0.8125rem}dt{color:var(--muted)}dd{margin:0;overflow-wrap:anywhere}
+@media(max-width:860px){.flow{grid-template-columns:1fr}.flow>.arrow{transform:rotate(90deg)}}
+@media(max-width:480px){.pair{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header><div><h1>net3 ledger explorer</h1><div class="muted" id="sub">Connecting…</div></div><span class="badge" id="live" role="status">○ connecting</span></header>
+  <nav aria-label="Views"><a href="#overview">Overview</a><a href="#blocks">Blocks</a><a href="#database">Database</a><a href="#threats">Threats</a></nav>
+  <main>
+    <section id="v-overview">
+      <div id="banner"></div>
+      <div class="panel"><h2>System status</h2><div class="flow" id="flow"></div></div>
+      <div class="panel"><div class="head"><h2>Latest blocks</h2><a href="#blocks">All blocks</a></div><div class="chain" id="latest"></div></div>
+    </section>
+    <section id="v-blocks" hidden>
+      <div class="panel">
+        <div class="head"><h2>Live blocks</h2><div class="filters" style="align-items:center"><label><input type="checkbox" id="follow" checked> Follow newest block</label><span class="badge" id="livecount" role="status">waiting</span></div></div>
+        <div class="chain" id="livechain"></div>
+        <h3>Latest chaincode calls</h3><div class="scroll" id="livefeed"></div>
+      </div>
+      <div class="grid" id="chainstats"></div>
+      <div class="panel">
+        <div class="head"><h2>Every block on the chain</h2><form class="filters" id="goto"><input type="number" min="0" aria-label="Block number" placeholder="Block number" id="goto-n" style="width:9.5rem"><button class="btn">Open block</button></form></div>
+        <div class="legend"><span><i style="--k:var(--data)"></i>Log or sample data</span><span><i style="--k:var(--seal)"></i>Checkpoint or audit</span><span><i style="--k:var(--network)"></i>Network setup</span><span><b style="color:var(--err)">✕</b>Has an invalid transaction, or a broken link</span></div>
+        <canvas id="map" role="img" aria-label="One square per block, oldest first. Use the block number field to open a block."></canvas>
+      </div>
+      <div class="panel" id="blockview"></div>
+    </section>
+    <section id="v-database" hidden>
+      <div class="grid" id="copies"></div>
+      <div class="panel"><h2>Records by source</h2><div class="scroll" id="sources"></div></div>
+      <div class="panel">
+        <h2>Records</h2>
+        <form class="filters" id="rf"><input id="rq" aria-label="Search by ID or hash" placeholder="Search by ID or start of hash"><select id="rs" aria-label="Source"><option value="!bench">All except Caliper</option><option value="">All sources</option></select>
+          <select id="ro" aria-label="Status"><option value="">Any status</option><option value="bad">Changed now</option><option value="traces">Changed in the past</option><option value="sealed">In a checkpoint</option><option value="unsealed">Not in a checkpoint</option></select></form>
+        <div id="recview" hidden></div>
+        <div class="scroll" id="records"></div>
+        <div class="filters" style="align-items:center"><button class="btn" id="prev">Previous</button><button class="btn" id="next">Next</button><span class="muted" id="page"></span></div>
+      </div>
+    </section>
+    <section id="v-threats" hidden>
+      <div id="banner2"></div>
+      <div class="grid" id="threats" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,23rem),1fr))"></div>
+      <div class="panel"><h2>Incident history</h2><div class="muted">Recorded only while the explorer is running. Problems are never marked resolved while a check can't run.</div><div class="scroll" id="incidents"></div></div>
+      <div class="panel"><h2>Control tests</h2><div class="muted">Run every minute as peer queries. Nothing is written to the ledger.</div><div class="scroll" id="probes"></div></div>
+      <div class="panel"><h2>Refused before reaching a block</h2><div class="muted">From the peer gateway logs. Direct <span class="mono">peer</span> commands don't appear here, and the list starts over if a container is recreated.</div><div class="scroll" id="refused"></div></div>
+      <div class="panel"><h2>In a block, but marked invalid</h2><div class="scroll" id="invalid"></div></div>
+      <div class="panel"><h2>Checkpoints and audits</h2><div class="scroll" id="cps"></div></div>
+    </section>
+  </main>
+</div>
+<div id="tip" hidden></div>
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const num = (n) => (n ?? 0).toLocaleString('en-US');
+const short = (h) => (h ? h.slice(0, 10) + '…' : '–');
+const when = (t) => (t ? new Date(t).toLocaleString('sv') : '–');
+const api = async (p) => { const r = await fetch('/api/' + p); if (!r.ok) throw new Error(r.status === 404 ? 'not found' : 'HTTP ' + r.status); return r.json(); };
+const badge = (cls, icon, text) => `<span class="badge ${cls}"><span aria-hidden="true">${icon}</span>${esc(text)}</span>`;
+// Replace content only when it changed, so open details, focus and scrolling survive a refresh.
+const set = (id, html) => { const el = $(id); if (el._html !== html) { el._html = html; el.innerHTML = html; } };
+const table = (head, rows, empty) => (rows.length ? `<table><thead><tr>${head.map((h) => `<th scope="col">${h}</th>`).join('')}</tr></thead><tbody>${rows.map((r) => `<tr>${r.map((c) => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table>` : `<div class="muted">${empty}</div>`);
+const ORG = (n) => `var(--org${n})`;
+const KIND = { data: 'Log or sample data', seal: 'Checkpoint or audit', network: 'Network setup' };
+const STATUS = {
+  active: ['s-err', '✕', 'Active now', 'var(--err)'], warning: ['s-warn', '!', 'Needs attention', 'var(--warn)'], traces: ['s-warn', '↺', 'Happened before', 'var(--warn)'],
+  unknown: ['', '?', 'Not checked', 'var(--muted)'], blocked: ['s-ok', '⛨', 'Attempts blocked', 'var(--ok)'], protected: ['s-ok', '✓', 'No problem found', 'var(--ok)'], limit: ['', '–', 'Not covered', 'var(--muted)'],
+};
+const RANK = Object.keys(STATUS);
+const stBadge = (s) => badge(STATUS[s][0], STATUS[s][1], STATUS[s][2]);
+let S = null, strip = [], selected = null, offset = 0, view = 'overview', recKey = null;
+
+// ---- shared pieces
+function banner() {
+  const count = (s) => S.threats.filter((t) => t.status === s).length;
+  const a = count('active'), w = count('warning') + count('traces'), u = count('unknown');
+  const [cls, text] = !S.threats.length || !S.synced ? ['warn', a ? `${a} active threat(s) found earlier. Not up to date with the network.` : 'Not up to date with the network, so some checks are paused']
+    : a ? ['err', `${a} active threat${a > 1 ? 's' : ''} right now`]
+    : u ? ['warn', `No active threat found, but ${u} check${u > 1 ? 's' : ''} could not finish`]
+    : w ? ['warn', `No active threats. ${w} item${w > 1 ? 's' : ''} to review.`] : ['ok', 'No active threats'];
+  return `<div class="banner ${cls}" role="status"><h2>${text}</h2><div class="chips">${RANK.filter(count).map((s) => badge(STATUS[s][0], STATUS[s][1], `${count(s)} ${STATUS[s][2].toLowerCase()}`)).join('')}</div></div>`;
+}
+function copyBadge(c) {
+  if (c.bad && c.bad.some(([, n]) => n)) return badge('s-err', '✕', c.bad.filter(([, n]) => n).map(([k, n]) => `${n} ${k}`).join(', ') + (c.fresh ? '' : ' (last check)'));
+  if (c.ok === false) return badge('s-warn', '!', 'database offline');
+  if (!c.fresh) return badge('', '?', 'not checked');
+  if (c.behind) return badge('s-warn', '!', `${num(c.behind)} behind`);
+  if (c.traces) return badge('s-warn', '↺', `matches, ${c.traces} changed before`);
+  return badge('s-ok', '✓', 'all records match');
+}
+const upBadge = (x) => (x.ok === null ? badge('', '?', 'checking') : x.ok ? badge('s-ok', '✓', 'up') : badge('s-err', '✕', 'down'));
+const card = (b, cur) => `<button class="block${b.fresh ? ' fresh' : ''}" data-block="${b.n}" style="--k:var(--${b.kind})" ${cur ? 'aria-current="true"' : ''}><b>Block ${num(b.n)}</b><span class="muted">${KIND[b.kind]}</span><span>${b.txs} transaction${b.txs === 1 ? '' : 's'}</span><span class="mono wrapany">${esc(b.fns.filter(Boolean).join(', '))}</span>${b.invalid ? badge('s-err', '✕', b.invalid + ' invalid') : ''}<span class="mono muted">prev ${short(b.prev)}</span><span class="mono">hash ${short(b.hash)}</span></button>`;
+const chainHtml = (list, cur) => list.map((b, i) => (i ? (b.prev === list[i - 1].hash ? '<div class="link"><span aria-hidden="true">→</span>match</div>' : '<div class="link bad"><span aria-hidden="true">✕</span>broken</div>') : '') + card(b, b.n === cur)).join('');
+
+// ---- views
+function renderOverview() {
+  set('banner', banner());
+  const files = S.files.map((f) => `<div class="node"><b class="wrapany">${esc(f.file.split('/').pop())}</b><span>${f.error ? badge('s-err', '✕', f.error) : f.altered.length || f.removed.length || f.gaps.length ? badge('s-err', '✕', 'does not match') : badge('s-ok', '✓', `${f.ok} lines match`)}</span>${f.pending ? `<span>${badge('s-warn', '!', f.pending + ' not on ledger')}</span>` : ''}</div>`).join('') || '<div class="muted">No shipped files found yet</div>';
+  const ords = S.orderers.map((o) => `<div class="node" style="--c:${ORG(o.n)}"><div class="head"><b>${esc(o.name)}</b>${upBadge(o)}</div><span class="muted">${o.ok ? num(o.height) + ' blocks' : 'no answer'}</span></div>`).join('');
+  const peers = S.peers.map((p) => `<div class="pair"><div class="node" style="--c:${ORG(p.org)}"><div class="head"><b>${esc(p.name)}</b>${upBadge(p)}</div><span class="muted">${p.ok ? num(p.height) + ' blocks' : 'no answer'}</span>${p.hashOk === false ? badge('s-err', '✕', 'different chain') : ''}</div>
+    <div class="node" style="--c:${ORG(p.org)}"><b>${esc(p.db)}</b><span>${copyBadge(p.copy)}</span></div></div>`).join('');
+  set('flow', `<div class="stage"><h3>Log files</h3>${files}</div><div class="arrow" aria-hidden="true">→</div><div class="stage"><h3>Orderers</h3>${ords}</div><div class="arrow" aria-hidden="true">→</div><div class="stage"><h3>Peers and their databases</h3>${peers}</div>`);
+}
+async function renderLatest() { set('latest', chainHtml(await api('latest'))); }
+
+function renderBlocks() {
+  const c = S.chain, st = (l, v, s) => `<div class="card"><span class="muted">${l}</span><span class="big">${v}</span><span class="muted">${s}</span></div>`;
+  set('chainstats', st('Blocks', num(c.blocks), c.source ? `read through ${esc(c.source)}` : 'not connected') + st('Broken links or hashes', num(c.breaks), 'every block recalculated') + st('Transactions', num(c.txs), 'including network setup') + st('Invalid transactions', num(c.invalid), 'recorded but not applied'));
+  drawMap();
+  if (selected === null && c.blocks) openBlock(c.blocks - 1);
+}
+// Live panel: redrawn only when a block arrives, so the highlight can finish.
+let base = null, shown = -1, feed = [];      // base = block count when this page was first up to date
+async function renderLive() {
+  const tip = strip.length - 1; if (tip < 0) return;
+  const added = base === null ? 0 : strip.length - base;
+  $('livecount').className = 'badge ' + (added ? 's-ok' : '');
+  $('livecount').textContent = added ? `● ${num(added)} new since this page opened` : '○ waiting for a new block';
+  if (tip === shown) return;
+  const list = await api('latest'); if (!list.length) return;
+  const last = list[list.length - 1].n, from = shown;
+  const isNew = (n) => base !== null && from >= 0 && n > from;
+  const want = list.filter((b) => b.n > from).map((b) => b.n);
+  const full = await Promise.all(want.map((n) => api('block?n=' + n)));
+  for (const b of full) for (const t of b.txs) feed.unshift({ n: b.n, time: t.time || b.time, t });
+  feed = feed.slice(0, 10); shown = last;
+  set('livechain', chainHtml(list.map((b) => ({ ...b, fresh: isNew(b.n) })), last));
+  $('livechain').scrollLeft = $('livechain').scrollWidth;
+  set('livefeed', table(['Time', 'Block', 'Function', 'Record', 'Hash written', 'Sent by', 'Signed by', 'Result'], feed.map(({ n, time, t }) => [when(time), `<button class="rowlink" data-block="${n}">${n}</button>`, `<span class="mono">${esc(t.fn)}</span>`, `<span class="mono">${esc(t.args[0] || '–')}</span>`, `<span class="mono">${t.fn === 'StoreLog' ? esc(short(t.args[2])) : '–'}</span>`, esc(t.creator), esc(t.endorsers.join(', ') || '–'), t.code === 0 ? badge('s-ok', '✓', 'valid') : badge('s-err', '✕', t.status)]), 'No transactions yet.'));
+  drawMap();
+  if ($('follow').checked) await openBlock(last);
+}
+$('follow').onchange = () => { if ($('follow').checked && strip.length) openBlock(strip.length - 1); };
+const pickBlock = (n) => { $('follow').checked = false; return openBlock(n); };   // looking at one block stops the following
+let CELL = 10, cols = 1;
+function drawMap() {
+  const cv = $('map'), w = cv.clientWidth; if (!w || !strip.length) return;
+  // as large as possible while the whole chain still fits in about half the window
+  CELL = Math.max(10, Math.min(32, Math.floor(Math.sqrt(w * innerHeight * 0.5 / strip.length))));
+  cols = Math.max(1, Math.floor(w / CELL));
+  const h = Math.ceil(strip.length / cols) * CELL, dpr = devicePixelRatio || 1;
+  cv.width = w * dpr; cv.height = h * dpr; cv.style.height = h + 'px';
+  const g = cv.getContext('2d'), css = getComputedStyle(document.documentElement), col = (n) => css.getPropertyValue('--' + n).trim();
+  const C = { data: col('data'), seal: col('seal'), network: col('network') };
+  g.scale(dpr, dpr);
+  strip.forEach(([n, , kind, bad, ok], i) => {
+    const x = (i % cols) * CELL, y = Math.floor(i / cols) * CELL, problem = bad || !ok;
+    g.fillStyle = problem ? col('bg') : C[kind]; g.fillRect(x, y, CELL - 2, CELL - 2);
+    if (problem) { g.strokeStyle = col('err'); g.lineWidth = 2; g.beginPath(); g.moveTo(x + 1, y + 1); g.lineTo(x + CELL - 3, y + CELL - 3); g.moveTo(x + CELL - 3, y + 1); g.lineTo(x + 1, y + CELL - 3); g.stroke(); }
+    if (n === selected) { g.strokeStyle = col('fg'); g.lineWidth = 2; g.strokeRect(x, y, CELL - 2, CELL - 2); }
+  });
+}
+const hit = (e) => { const r = $('map').getBoundingClientRect(), x = Math.floor((e.clientX - r.left) / CELL); return x < 0 || x >= cols ? undefined : strip[Math.floor((e.clientY - r.top) / CELL) * cols + x]; };
+$('map').onmousemove = (e) => {
+  const b = hit(e), t = $('tip'); t.hidden = !b; if (!b) return;
+  t.innerHTML = `<b>Block ${num(b[0])}</b><br>${KIND[b[2]]}<br>${b[1]} transaction(s)${b[3] ? `, ${b[3]} invalid` : ''}${b[4] ? '' : '<br>Broken link or hash'}<br>${when(b[5])}`;
+  t.style.left = Math.min(e.clientX + 14, innerWidth - t.offsetWidth - 8) + 'px'; t.style.top = Math.min(e.clientY + 14, innerHeight - t.offsetHeight - 8) + 'px';
+};
+$('map').onmouseleave = () => { $('tip').hidden = true; };
+$('map').onclick = (e) => { const b = hit(e); if (b) pickBlock(b[0]); };
+$('goto').onsubmit = (e) => { e.preventDefault(); if ($('goto-n').value !== '') pickBlock(Number($('goto-n').value)); };
+
+async function openBlock(n) {
+  selected = n; drawMap();
+  try {
+    const b = await api('block?n=' + n); if (selected !== n) return;
+    set('blockview', `<h2>Block ${num(n)}</h2><div class="chain">${chainHtml([b.before, { ...b, txs: b.txs.length }, b.after].filter(Boolean), n)}</div>
+      <dl><dt>Time</dt><dd>${when(b.time)}</dd><dt>Previous hash</dt><dd class="mono">${b.prev || 'none (first block)'} ${n === 0 ? '' : b.linkOk ? badge('s-ok', '✓', `matches block ${n - 1}`) : badge('s-err', '✕', 'does not match')}</dd>
+      <dt>Data hash</dt><dd class="mono">${b.dataHash} ${b.dataOk ? badge('s-ok', '✓', 'recalculated') : badge('s-err', '✕', 'does not match')}</dd><dt>Block hash</dt><dd class="mono">${b.hash}</dd></dl>
+      <h3>Transactions</h3><div class="scroll">${table(['#', 'Result', 'Action', 'Sent by', 'Signed by', 'Details'], b.txs.map((t, i) => [i, t.code === 0 ? badge('s-ok', '✓', 'valid') : badge('s-err', '✕', t.status), `${esc(t.fn)}<div class="muted mono">${esc(t.cc)}</div>`, esc(t.creator), esc(t.endorsers.join(', ') || '–'),
+        `<details><summary class="mono">${esc(t.args[0] || short(t.id))}</summary><pre>Transaction ID: ${esc(t.id || 'none')}\nArguments: ${esc(JSON.stringify(t.args, null, 1))}\n${t.code === 0 ? 'Written' : 'Not applied'}: ${esc(t.writes.map((w) => `${w.ns} / ${w.key}${w.del ? ' (deleted)' : ' = ' + w.value}`).join('\n') || 'nothing')}</pre></details>`]), 'No transactions')}</div>`);
+  } catch (e) { if (selected === n) set('blockview', `<h2>Block ${esc(n)}</h2><div class="muted">Couldn't load this block: ${esc(e.message)}</div>`); }
+}
+
+function renderDatabase() {
+  set('copies', S.peers.map((p) => `<div class="card" style="--c:${ORG(p.org)}"><div class="head"><h3>${esc(p.db)}</h3><span class="muted">${esc(p.name)}</span></div><span class="big">${p.copy.match == null ? '–' : num(p.copy.match)}</span><span class="muted">of ${num(S.records)} records match the blocks</span><span>${copyBadge(p.copy)}</span></div>`).join(''));
+  const max = Math.max(1, ...S.sources.map((s) => s.count));
+  set('sources', `<table><thead><tr><th scope="col">Source</th><th scope="col" style="width:45%">Share of the largest source</th><th scope="col" class="num">Records</th><th scope="col" class="num">In a checkpoint</th><th scope="col">Last write</th></tr></thead><tbody>${S.sources.map((s) => `<tr><td>${esc(s.source)}</td><td><div class="bar" title="${esc(s.source)}: ${num(s.count)} records"><i style="width:${100 * s.count / max}%"></i></div></td><td class="num">${num(s.count)}</td><td class="num">${s.system ? '–' : num(s.sealed)}</td><td>${when(s.last)}</td></tr>`).join('')}</tbody></table>`);
+  const sel = $('rs'), names = S.sources.map((s) => s.source);
+  if (sel._names !== names.join('|')) { const v = sel.value; sel._names = names.join('|'); sel.innerHTML = '<option value="!bench">All except Caliper</option><option value="">All sources</option>' + names.map((n) => `<option value="${esc(n)}">${esc(n)}</option>`).join(''); sel.value = v; }
+}
+let recSeq = 0;
+async function loadRecords() {
+  const seq = ++recSeq, r = await api('records?' + new URLSearchParams({ q: $('rq').value.trim(), source: $('rs').value, only: $('ro').value, offset }));
+  if (seq !== recSeq) return;
+  if (offset && offset >= r.total) { offset = 0; return loadRecords(); }
+  const db = (k) => esc(S.peers.find((p) => p.key === k).db);
+  set('records', table(['Record', 'Source', 'Recorded hash', 'Block', 'Checkpoint', 'Status'], r.rows.map((x) => [`<button class="rowlink" data-rec="${esc(x.key)}">${esc(x.key)}</button>`, esc(x.source), `<span class="mono">${esc(short(x.hash))}</span>`, x.block === null ? 'not on ledger' : `<button class="rowlink" data-block="${x.block}">${x.block}</button>`, x.sealed === null ? '–' : '#' + x.sealed,
+    Object.entries(x.bad).map(([k, v]) => badge('s-err', '✕', `${v} in ${db(k)}`)).join(' ') || Object.entries(x.traces).map(([k, v]) => badge('s-warn', '↺', `${db(k)}: ${v} revisions`)).join(' ') || badge('', '·', 'no difference found')]), 'No records match these filters.'));
+  $('page').textContent = r.total ? `${num(r.offset + 1)}–${num(r.offset + r.rows.length)} of ${num(r.total)}` : '';
+  $('prev').disabled = offset === 0; $('next').disabled = r.offset + r.rows.length >= r.total;
+}
+async function openRecord(key, scroll = true) {
+  recKey = key; const r = await api('record?key=' + encodeURIComponent(key)); if (recKey !== key) return;
+  const e = r.expected, st = { match: ['s-ok', '✓', 'matches the ledger'], edited: ['s-err', '✕', 'edited'], deleted: ['s-err', '✕', 'missing'], injected: ['s-err', '✕', 'not on the ledger'], absent: ['', '–', 'not here'], unreachable: ['s-warn', '!', 'database offline'] };
+  const show = (v) => Object.keys(v).sort().map((k) => { const t = `${k}: ${typeof v[k] === 'object' ? JSON.stringify(v[k]) : v[k]}`; return e?.value && JSON.stringify(v[k]) !== JSON.stringify(e.value[k]) ? `<span class="diff">✕ ${esc(t)}</span>` : esc(t); }).join('\n');
+  $('recview').hidden = false;
+  set('recview', `<div class="head"><h3 class="wrapany">${esc(key)}</h3><button class="btn" data-close>Close</button></div><p class="muted">${r.sealed ? `Sealed in ${esc(r.sealed.source)} checkpoint ${r.sealed.seq} (<button class="rowlink" data-block="${r.sealed.block}">block ${r.sealed.block}</button>)` : 'Not sealed in a checkpoint'}. Ledger writes: ${r.history.map((h) => `<button class="rowlink" data-block="${h.block}">block ${h.block}</button>`).join(', ') || 'none'}</p>
+    <div class="grid"><div class="card" style="--c:var(--accent)"><h3>From the blocks</h3><pre>${e ? show(e.value || {}) : 'This record was never validly written, or was deleted.'}</pre></div>${r.copies.map((c) => `<div class="card" style="--c:${ORG(c.org)}"><div class="head"><h3>${esc(c.db)}</h3>${badge(...st[c.state])}</div>${c.gen > (e ? e.writes : 0) && c.state === 'match' ? `<span>${badge('s-warn', '↺', `${c.gen} revisions, ${e.writes} ledger write(s)`)}</span>` : ''}<pre>${c.value ? show(c.value) : esc(c.error || 'No document')}</pre>${c.rev ? `<span class="mono muted wrapany">CouchDB revision ${esc(c.rev)}</span>` : ''}</div>`).join('')}</div>`);
+  if (scroll) $('recview').scrollIntoView({ block: 'nearest' });
+}
+let typing; const reload = () => { clearTimeout(typing); typing = setTimeout(() => { offset = 0; loadRecords().catch(offline); }, 200); };
+$('rf').onsubmit = (e) => e.preventDefault(); $('rq').oninput = $('rs').onchange = $('ro').onchange = reload;
+$('prev').onclick = () => { offset = Math.max(0, offset - 50); loadRecords().catch(offline); }; $('next').onclick = () => { offset += 50; loadRecords().catch(offline); };
+
+function renderThreats() {
+  set('banner2', banner());
+  // Build cards once per status order, then update inside them, so opened details stay open.
+  const list = [...S.threats].sort((a, b) => RANK.indexOf(a.status) - RANK.indexOf(b.status));
+  const open = new Set([...document.querySelectorAll('#threats details[open]')].map((d) => d.dataset.t));
+  set('threats', list.map((t) => { const loud = ['active', 'warning', 'traces', 'unknown'].includes(t.status), items = `<ul>${t.evidence.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>`;
+    return `<article class="card threat" style="--c:${STATUS[t.status][3]}"><div class="head"><span class="mono muted">${t.id}${t.thesis ? ' · in your thesis' : ' · extra check'}</span>${stBadge(t.status)}</div><h3>${esc(t.name)}</h3><div class="muted">${esc(t.how)}</div>${loud ? items : `<details data-t="${t.id}" ${open.has(t.id) ? 'open' : ''}><summary>Show evidence</summary>${items}</details>`}</article>`; }).join(''));
+  set('incidents', table(['Status', 'Threat', 'What happened', 'Opened', 'Resolved'], S.incidents.map((i) => [i.resolvedAt ? badge('s-ok', '✓', 'resolved') : badge('s-err', '✕', 'open'), i.threat, `<span class="wrapany">${esc(i.text)}</span>`, when(i.openedAt), i.resolvedAt ? when(i.resolvedAt) : '–']), 'No incidents recorded yet.'));
+  const res = { refused: ['s-ok', '⛨', 'refused, as expected'], accepted: ['s-err', '✕', 'accepted'], unknown: ['', '?', 'could not test'] };
+  set('probes', table(['Result', 'Threat', 'Test', 'Peer', 'Answer'], S.probes.map((p) => [badge(...res[p.result]), p.threat, esc(p.name), esc(p.peer), esc(p.msg)]), 'The first tests are still running.'));
+  set('refused', table(['Time', 'Threat', 'Gateway', 'Reason', 'Transaction'], S.refused.map((r) => [when(r.time), r.kind || 'other', esc(r.via), esc(r.msg), `<span class="mono">${short(r.tx)}</span>`]), 'None found in the available logs.'));
+  set('invalid', table(['Block', 'Reason', 'Action', 'Sent by', 'Signed by', 'Time'], S.invalid.map((t) => [`<button class="rowlink" data-block="${t.block}">${t.block}</button>`, badge('s-err', '✕', t.status), `${esc(t.fn)} <span class="mono muted wrapany">${esc(t.args[0] || '')}</span>`, esc(t.creator), esc(t.endorsers.join(', ')), when(t.time)]), 'None on this chain.'));
+  set('cps', table(['Checkpoint', 'Records', 'Merkle root', 'Block', 'Audits'], S.checkpoints.map((c) => [`${esc(c.source)} #${c.seq}`, num(c.count), `<span class="mono">${short(c.merkleRoot)}</span>`, `<button class="rowlink" data-block="${c.block}">${c.block}</button>`, c.audits.map((a) => badge(a.result === 'PASS' ? 's-ok' : 's-err', a.result === 'PASS' ? '✓' : '✕', `${a.auditor} ${a.result}`)).join(' ') || 'none']), 'No checkpoints yet.'));
+}
+
+// ---- navigation and refresh
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('[data-block]'), r = e.target.closest('[data-rec]');
+  if (b) { const n = Number(b.dataset.block); pickBlock(n); if (view !== 'blocks') location.hash = 'blocks'; setTimeout(() => $('blockview').scrollIntoView({ block: 'nearest' }), 150); }
+  else if (r) openRecord(r.dataset.rec).catch(offline);
+  else if (e.target.closest('[data-close]')) { recKey = null; $('recview').hidden = true; }
+});
+const RENDER = { overview: renderOverview, blocks: renderBlocks, database: renderDatabase, threats: renderThreats };
+function route() {
+  view = RENDER[location.hash.slice(1)] ? location.hash.slice(1) : 'overview';
+  for (const v of Object.keys(RENDER)) $('v-' + v).hidden = v !== view;
+  document.querySelectorAll('nav a').forEach((a) => (a.hash === '#' + view ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')));
+  $('tip').hidden = true;
+  if (S) { RENDER[view](); if (view === 'database') loadRecords().catch(offline); }
+}
+function offline() { $('live').className = 'badge s-err'; $('live').textContent = '✕ explorer offline: showing old data'; }
+let busy = false, beat = 0;
+// Everything refreshes every 3 s. On the Blocks view, new blocks are also looked for every second.
+async function tick() {
+  const full = beat++ % 3 === 0;
+  if (busy || (!full && (view !== 'blocks' || !S))) return;
+  busy = true;
+  try {
+    if (!full) { strip.push(...await api('strip?from=' + strip.length)); await renderLive(); return; }
+    S = await api('summary');
+    if (strip.length > S.chain.blocks) { strip = []; base = null; shown = -1; feed = []; }   // the explorer restarted
+    const more = await api('strip?from=' + strip.length); strip.push(...more);
+    if (base === null && S.synced) base = strip.length;
+    $('live').className = 'badge ' + (S.synced ? 's-ok' : 's-warn');
+    $('live').textContent = S.synced ? '● live' : S.chain.source ? '! loading blocks' : '! network not connected';
+    $('sub').textContent = `${S.channel} · ${S.chaincode} · ${num(S.chain.blocks)} blocks · ${num(S.records)} records · updated ${new Date(S.now).toLocaleTimeString('sv')}`;
+    RENDER[view]();
+    if (view === 'blocks') await renderLive();
+    if (more.length || !$('latest')._html) await renderLatest();
+    if (view === 'database') { await loadRecords(); if (recKey) await openRecord(recKey, false); }
+  } catch (e) { console.error(e); offline(); } finally { busy = false; }
+}
+addEventListener('hashchange', route); addEventListener('resize', drawMap);
+route(); tick(); setInterval(tick, 1000);
+</script>
+</body>
+</html>

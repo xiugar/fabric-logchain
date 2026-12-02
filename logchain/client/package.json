@@ -1,0 +1,11 @@
+{
+  "name": "logchain-client",
+  "version": "1.0.0",
+  "description": "Ships log lines to the Fabric logchain chaincode and verifies them",
+  "main": "logchain.js",
+  "engines": { "node": ">=20" },
+  "dependencies": {
+    "@grpc/grpc-js": "^1.14.4",
+    "@hyperledger/fabric-gateway": "^1.10.0"
+  }
+}

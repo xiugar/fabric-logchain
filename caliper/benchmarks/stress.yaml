@@ -1,0 +1,35 @@
+# Caliper benchmark for logcc on net3.
+# Write rounds step the send rate up to find where latency climbs / failures start.
+test:
+  name: logcc-stress
+  description: Throughput and latency of StoreLog (write) and VerifyLog (read) on net3 (3 orgs, Raft, 2-of-3 endorsement)
+  workers:
+    number: 4
+  rounds:
+    - label: StoreLog-200tps
+      description: write, fixed 200 tx/s (stress)
+      txDuration: 30
+      rateControl: { type: fixed-rate, opts: { tps: 200 } }
+      workload: { module: workload/storeLog.js }
+    - label: StoreLog-400tps
+      description: write, fixed 400 tx/s (stress)
+      txDuration: 30
+      rateControl: { type: fixed-rate, opts: { tps: 400 } }
+      workload: { module: workload/storeLog.js }
+
+# CPU / memory / network / disk of every Fabric container, sampled during each round
+monitors:
+  resource:
+    - module: docker
+      options:
+        interval: 5
+        containers:
+          - /peer0.org1.sugar.com
+          - /peer0.org2.sugar.com
+          - /peer0.org3.sugar.com
+          - /orderer1.org1.sugar.com
+          - /orderer2.org2.sugar.com
+          - /orderer3.org3.sugar.com
+          - /couchdb0
+          - /couchdb1
+          - /couchdb2

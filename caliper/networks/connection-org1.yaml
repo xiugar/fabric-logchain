@@ -1,0 +1,17 @@
+# How Caliper reaches net3: one gateway peer (peer0.org1). The gateway finds Org2/Org3 itself.
+name: net3-org1
+version: "1.0.0"
+client:
+  organization: Org1
+organizations:
+  Org1:
+    mspid: Org1MSP
+    peers: [peer0.org1.sugar.com]
+peers:
+  peer0.org1.sugar.com:
+    url: grpcs://localhost:7051
+    tlsCACerts:
+      path: /Users/xiu/fabric-log/net3/organizations/peerOrganizations/org1.sugar.com/tlsca/tlsca.org1.sugar.com-cert.pem
+    grpcOptions:
+      ssl-target-name-override: peer0.org1.sugar.com
+      hostnameOverride: peer0.org1.sugar.com

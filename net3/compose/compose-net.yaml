@@ -1,0 +1,203 @@
+networks:
+  test:
+    name: fabric_test
+
+volumes:
+  orderer1.org1.sugar.com:
+  orderer2.org2.sugar.com:
+  orderer3.org3.sugar.com:
+  peer0.org1.sugar.com:
+  peer0.org2.sugar.com:
+  peer0.org3.sugar.com:
+  peer1.org1.sugar.com:
+
+x-orderer: &orderer
+  image: hyperledger/fabric-orderer:latest
+  working_dir: /root
+  command: orderer
+  networks: [test]
+  environment: &orderer-env
+    FABRIC_LOGGING_SPEC: INFO
+    ORDERER_GENERAL_LISTENADDRESS: 0.0.0.0
+    ORDERER_GENERAL_LOCALMSPDIR: /var/hyperledger/orderer/msp
+    ORDERER_GENERAL_TLS_ENABLED: "true"
+    ORDERER_GENERAL_TLS_PRIVATEKEY: /var/hyperledger/orderer/tls/server.key
+    ORDERER_GENERAL_TLS_CERTIFICATE: /var/hyperledger/orderer/tls/server.crt
+    ORDERER_GENERAL_TLS_ROOTCAS: "[/var/hyperledger/orderer/tls/ca.crt]"
+    ORDERER_GENERAL_CLUSTER_CLIENTCERTIFICATE: /var/hyperledger/orderer/tls/server.crt
+    ORDERER_GENERAL_CLUSTER_CLIENTPRIVATEKEY: /var/hyperledger/orderer/tls/server.key
+    ORDERER_GENERAL_CLUSTER_ROOTCAS: "[/var/hyperledger/orderer/tls/ca.crt]"
+    ORDERER_GENERAL_BOOTSTRAPMETHOD: none
+    ORDERER_CHANNELPARTICIPATION_ENABLED: "true"
+    ORDERER_ADMIN_TLS_ENABLED: "true"
+    ORDERER_ADMIN_TLS_CERTIFICATE: /var/hyperledger/orderer/tls/server.crt
+    ORDERER_ADMIN_TLS_PRIVATEKEY: /var/hyperledger/orderer/tls/server.key
+    ORDERER_ADMIN_TLS_ROOTCAS: "[/var/hyperledger/orderer/tls/ca.crt]"
+    ORDERER_ADMIN_TLS_CLIENTROOTCAS: "[/var/hyperledger/orderer/tls/ca.crt]"
+
+x-peer: &peer
+  image: hyperledger/fabric-peer:latest
+  working_dir: /root
+  command: peer node start
+  networks: [test]
+  environment: &peer-env
+    FABRIC_CFG_PATH: /etc/hyperledger/peercfg
+    FABRIC_LOGGING_SPEC: INFO
+    CORE_PEER_TLS_ENABLED: "true"
+    CORE_PEER_PROFILE_ENABLED: "false"
+    CORE_PEER_TLS_CERT_FILE: /etc/hyperledger/fabric/tls/server.crt
+    CORE_PEER_TLS_KEY_FILE: /etc/hyperledger/fabric/tls/server.key
+    CORE_PEER_TLS_ROOTCERT_FILE: /etc/hyperledger/fabric/tls/ca.crt
+    CORE_PEER_MSPCONFIGPATH: /etc/hyperledger/fabric/msp
+    CORE_VM_ENDPOINT: unix:///host/var/run/docker.sock
+    CORE_VM_DOCKER_HOSTCONFIG_NETWORKMODE: fabric_test
+    CORE_CHAINCODE_EXECUTETIMEOUT: 300s
+    CORE_LEDGER_STATE_STATEDATABASE: CouchDB
+    CORE_LEDGER_STATE_COUCHDBCONFIG_USERNAME: admin
+    CORE_LEDGER_STATE_COUCHDBCONFIG_PASSWORD: adminpw
+
+x-couch: &couch
+  image: couchdb:3.4.2
+  networks: [test]
+  environment:
+    COUCHDB_USER: admin
+    COUCHDB_PASSWORD: adminpw
+
+services:
+  orderer1.org1.sugar.com:
+    <<: *orderer
+    container_name: orderer1.org1.sugar.com
+    environment:
+      <<: *orderer-env
+      ORDERER_GENERAL_LISTENPORT: 7050
+      ORDERER_GENERAL_LOCALMSPID: Org1MSP
+      ORDERER_ADMIN_LISTENADDRESS: 0.0.0.0:7053
+    volumes:
+      - ../organizations/peerOrganizations/org1.sugar.com/orderers/orderer1.org1.sugar.com/msp:/var/hyperledger/orderer/msp
+      - ../organizations/peerOrganizations/org1.sugar.com/orderers/orderer1.org1.sugar.com/tls:/var/hyperledger/orderer/tls
+      - orderer1.org1.sugar.com:/var/hyperledger/production/orderer
+    ports: ["7050:7050", "7053:7053"]
+
+  orderer2.org2.sugar.com:
+    <<: *orderer
+    container_name: orderer2.org2.sugar.com
+    environment:
+      <<: *orderer-env
+      ORDERER_GENERAL_LISTENPORT: 8050
+      ORDERER_GENERAL_LOCALMSPID: Org2MSP
+      ORDERER_ADMIN_LISTENADDRESS: 0.0.0.0:8053
+    volumes:
+      - ../organizations/peerOrganizations/org2.sugar.com/orderers/orderer2.org2.sugar.com/msp:/var/hyperledger/orderer/msp
+      - ../organizations/peerOrganizations/org2.sugar.com/orderers/orderer2.org2.sugar.com/tls:/var/hyperledger/orderer/tls
+      - orderer2.org2.sugar.com:/var/hyperledger/production/orderer
+    ports: ["8050:8050", "8053:8053"]
+
+  orderer3.org3.sugar.com:
+    <<: *orderer
+    container_name: orderer3.org3.sugar.com
+    environment:
+      <<: *orderer-env
+      ORDERER_GENERAL_LISTENPORT: 9050
+      ORDERER_GENERAL_LOCALMSPID: Org3MSP
+      ORDERER_ADMIN_LISTENADDRESS: 0.0.0.0:9053
+    volumes:
+      - ../organizations/peerOrganizations/org3.sugar.com/orderers/orderer3.org3.sugar.com/msp:/var/hyperledger/orderer/msp
+      - ../organizations/peerOrganizations/org3.sugar.com/orderers/orderer3.org3.sugar.com/tls:/var/hyperledger/orderer/tls
+      - orderer3.org3.sugar.com:/var/hyperledger/production/orderer
+    ports: ["9050:9050", "9053:9053"]
+
+  couchdb0: {<<: *couch, container_name: couchdb0, ports: ["127.0.0.1:5984:5984"]}
+  couchdb1: {<<: *couch, container_name: couchdb1, ports: ["127.0.0.1:7984:5984"]}
+  couchdb2: {<<: *couch, container_name: couchdb2, ports: ["127.0.0.1:9984:5984"]}
+  # net3+: state database of peer1.org1, reachable from this machine only
+  couchdb3: {<<: *couch, container_name: couchdb3, ports: ["127.0.0.1:8984:5984"]}
+
+  peer0.org1.sugar.com:
+    <<: *peer
+    container_name: peer0.org1.sugar.com
+    depends_on: [couchdb0]
+    environment:
+      <<: *peer-env
+      CORE_PEER_ID: peer0.org1.sugar.com
+      CORE_PEER_ADDRESS: peer0.org1.sugar.com:7051
+      CORE_PEER_LISTENADDRESS: 0.0.0.0:7051
+      CORE_PEER_CHAINCODEADDRESS: peer0.org1.sugar.com:7052
+      CORE_PEER_CHAINCODELISTENADDRESS: 0.0.0.0:7052
+      CORE_PEER_GOSSIP_BOOTSTRAP: peer0.org1.sugar.com:7051
+      CORE_PEER_GOSSIP_EXTERNALENDPOINT: peer0.org1.sugar.com:7051
+      CORE_PEER_LOCALMSPID: Org1MSP
+      CORE_LEDGER_STATE_COUCHDBCONFIG_COUCHDBADDRESS: couchdb0:5984
+    volumes:
+      - ../organizations/peerOrganizations/org1.sugar.com/peers/peer0.org1.sugar.com:/etc/hyperledger/fabric
+      - ./docker/peercfg:/etc/hyperledger/peercfg
+      - /var/run/docker.sock:/host/var/run/docker.sock
+      - peer0.org1.sugar.com:/var/hyperledger/production
+    ports: ["7051:7051"]
+
+  peer0.org2.sugar.com:
+    <<: *peer
+    container_name: peer0.org2.sugar.com
+    depends_on: [couchdb1]
+    environment:
+      <<: *peer-env
+      CORE_PEER_ID: peer0.org2.sugar.com
+      CORE_PEER_ADDRESS: peer0.org2.sugar.com:9051
+      CORE_PEER_LISTENADDRESS: 0.0.0.0:9051
+      CORE_PEER_CHAINCODEADDRESS: peer0.org2.sugar.com:9052
+      CORE_PEER_CHAINCODELISTENADDRESS: 0.0.0.0:9052
+      CORE_PEER_GOSSIP_BOOTSTRAP: peer0.org2.sugar.com:9051
+      CORE_PEER_GOSSIP_EXTERNALENDPOINT: peer0.org2.sugar.com:9051
+      CORE_PEER_LOCALMSPID: Org2MSP
+      CORE_LEDGER_STATE_COUCHDBCONFIG_COUCHDBADDRESS: couchdb1:5984
+    volumes:
+      - ../organizations/peerOrganizations/org2.sugar.com/peers/peer0.org2.sugar.com:/etc/hyperledger/fabric
+      - ./docker/peercfg:/etc/hyperledger/peercfg
+      - /var/run/docker.sock:/host/var/run/docker.sock
+      - peer0.org2.sugar.com:/var/hyperledger/production
+    ports: ["9051:9051"]
+
+  peer0.org3.sugar.com:
+    <<: *peer
+    container_name: peer0.org3.sugar.com
+    depends_on: [couchdb2]
+    environment:
+      <<: *peer-env
+      CORE_PEER_ID: peer0.org3.sugar.com
+      CORE_PEER_ADDRESS: peer0.org3.sugar.com:11051
+      CORE_PEER_LISTENADDRESS: 0.0.0.0:11051
+      CORE_PEER_CHAINCODEADDRESS: peer0.org3.sugar.com:11052
+      CORE_PEER_CHAINCODELISTENADDRESS: 0.0.0.0:11052
+      CORE_PEER_GOSSIP_BOOTSTRAP: peer0.org3.sugar.com:11051
+      CORE_PEER_GOSSIP_EXTERNALENDPOINT: peer0.org3.sugar.com:11051
+      CORE_PEER_LOCALMSPID: Org3MSP
+      CORE_LEDGER_STATE_COUCHDBCONFIG_COUCHDBADDRESS: couchdb2:5984
+    volumes:
+      - ../organizations/peerOrganizations/org3.sugar.com/peers/peer0.org3.sugar.com:/etc/hyperledger/fabric
+      - ./docker/peercfg:/etc/hyperledger/peercfg
+      - /var/run/docker.sock:/host/var/run/docker.sock
+      - peer0.org3.sugar.com:/var/hyperledger/production
+    ports: ["11051:11051"]
+
+  # net3+: backup peer of Org1. Same org, same ledger, own state database.
+  # If peer0.org1 stops, the API and shipper use this one.
+  peer1.org1.sugar.com:
+    <<: *peer
+    container_name: peer1.org1.sugar.com
+    depends_on: [couchdb3]
+    environment:
+      <<: *peer-env
+      CORE_PEER_ID: peer1.org1.sugar.com
+      CORE_PEER_ADDRESS: peer1.org1.sugar.com:8051
+      CORE_PEER_LISTENADDRESS: 0.0.0.0:8051
+      CORE_PEER_CHAINCODEADDRESS: peer1.org1.sugar.com:8052
+      CORE_PEER_CHAINCODELISTENADDRESS: 0.0.0.0:8052
+      CORE_PEER_GOSSIP_BOOTSTRAP: peer0.org1.sugar.com:7051       # finds the rest of the network through peer0
+      CORE_PEER_GOSSIP_EXTERNALENDPOINT: peer1.org1.sugar.com:8051  # lets other orgs' peers reach it
+      CORE_PEER_LOCALMSPID: Org1MSP
+      CORE_LEDGER_STATE_COUCHDBCONFIG_COUCHDBADDRESS: couchdb3:5984
+    volumes:
+      - ../organizations/peerOrganizations/org1.sugar.com/peers/peer1.org1.sugar.com:/etc/hyperledger/fabric
+      - ./docker/peercfg:/etc/hyperledger/peercfg
+      - /var/run/docker.sock:/host/var/run/docker.sock
+      - peer1.org1.sugar.com:/var/hyperledger/production
+    ports: ["8051:8051"]

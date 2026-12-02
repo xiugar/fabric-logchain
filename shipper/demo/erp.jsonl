@@ -1,0 +1,13 @@
+{"ts":"2026-10-20T09:00:05.120+08:00","service":"erp","level":"INFO","event":"service_started","version":"4.12.3","node":"erp-app-01"}
+{"ts":"2026-10-20T09:04:12.551+08:00","service":"erp","level":"INFO","event":"login_success","user":"acct.0142","dept":"FIN-HQ-03","ip":"10.30.4.21","mfa":true}
+{"ts":"2026-10-20T09:06:40.338+08:00","service":"erp","level":"INFO","event":"vendor_payment","txn_id":"PAY-20261020-000981","user":"acct.0142","vendor":"V-10023","invoice":"INV-77812","amount":1250000,"currency":"MNT","status":"approved"}
+{"ts":"2026-10-20T09:11:02.907+08:00","service":"erp","level":"WARN","event":"login_failed","user":"acct.0177","dept":"FIN-HQ-01","ip":"10.30.7.14","reason":"wrong_password","attempt":3}
+{"ts":"2026-10-20T09:11:30.002+08:00","service":"erp","level":"WARN","event":"account_locked","user":"acct.0177","reason":"max_failed_logins"}
+{"ts":"2026-10-20T09:42:17.645+08:00","service":"erp","level":"INFO","event":"vendor_payment","txn_id":"PAY-20261020-001204","user":"acct.0142","vendor":"V-10458","invoice":"INV-78030","amount":48000000,"currency":"MNT","status":"pending_approval","reason":"above_user_limit"}
+{"ts":"2026-10-20T09:58:03.411+08:00","service":"erp","level":"INFO","event":"approval","txn_id":"PAY-20261020-001204","approver":"fin.manager.0011","decision":"approved"}
+{"ts":"2026-10-20T10:12:45.008+08:00","service":"erp","level":"ERROR","event":"db_timeout","component":"erp-db","duration_ms":30012,"query":"post_journal_entry"}
+{"ts":"2026-10-20T10:27:51.374+08:00","service":"erp","level":"WARN","event":"role_change","user":"admin.ops","target":"admin.ops","role_added":"payment_approver","old_payment_limit":20000000,"new_payment_limit":500000000,"ticket":null}
+{"ts":"2026-10-20T10:29:30.290+08:00","service":"erp","level":"INFO","event":"vendor_payment","txn_id":"PAY-20261020-001381","user":"admin.ops","vendor":"V-99001","vendor_created":"2026-10-20T10:28:02+08:00","amount":350000000,"currency":"MNT","status":"approved","channel":"backoffice"}
+{"ts":"2026-10-20T10:31:12.300+08:00","service":"erp","level":"CRITICAL","event":"audit_log_truncated","file":"/var/log/erp/audit.log","size_before_bytes":18874368,"size_after_bytes":0}
+{"ts":"2026-10-20T11:05:44.712+08:00","service":"erp","level":"INFO","event":"report_export","user":"svc_report","report":"employees_2026Q3","rows":28411,"path":"/data/exports/employees_2026Q3.csv"}
+{"ts":"2026-10-20T12:00:00.000+08:00","service":"erp","level":"INFO","event":"daily_close","journal_entries":15342,"balance_check":"ok"}
