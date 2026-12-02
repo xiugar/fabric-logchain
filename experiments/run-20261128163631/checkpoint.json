@@ -1,0 +1,14 @@
+{
+  "docType": "checkpoint",
+  "source": "exp-20261128163631",
+  "seq": 1,
+  "firstId": "exp-20261128163631-000001",
+  "lastId": "exp-20261128163631-000015",
+  "count": 15,
+  "merkleRoot": "34c30559f7af9db858aa6dcb382ff0e5285591ff4060283f995594c85b5ce5af",
+  "prevHash": "0000000000000000000000000000000000000000000000000000000000000000",
+  "hash": "23b56a13a7c7b448c16339de979955b2ee31c0194f0c75c62922869b305e9b4b",
+  "submitter": "Org1MSP",
+  "timestamp": "2026-11-28T08:36:40Z",
+  "txId": "4d143b308e45ade6e3d07a079dc0e4b6b03b6fc2effc8b42550ce34dda9b5192"
+}

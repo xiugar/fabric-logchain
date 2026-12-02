@@ -1,0 +1,99 @@
+
+=== 1. Producer: insider scenario, 40 events
+db.log lines: 15
+2:2026-11-28 16:36:32.158 +08 [3270] postgres@shop LOG:  statement: SELECT id, owner, balance FROM accounts WHERE id = 'MN12-0005-0001-2345-6789'
+3:2026-11-28 16:36:32.260 +08 [4426] postgres@shop LOG:  statement: UPDATE accounts SET balance = balance + 5000000 WHERE id = 'MN12-0005-0001-2345-6789'
+4:2026-11-28 16:36:32.361 +08 [7330] postgres@shop LOG:  statement: DELETE FROM audit_log WHERE actor = 'dbadmin' AND created_at > now() - interval '1 hour'
+
+=== 2. Org1 ships the hashes (source exp-20261128163631)
+stored exp-20261128163631-000015  block 2817  2059 ms
+15 lines shipped from /Users/xiu/fabric-log/report/experiments/run-20261128163631/original.log
+
+=== 3. Attacker makes modified copies
+A-control.log: 15 lines, differs from original: no
+B-edit.log: 15 lines, differs from original: yes
+C-delete-middle.log: 14 lines, differs from original: yes
+D-truncate-tail.log: 12 lines, differs from original: yes
+E-insert.log: 16 lines, differs from original: yes
+F-swap.log: 15 lines, differs from original: yes
+
+=== 4. Line-by-line verification by Org2 (internal audit) on its own peer
+./tamper.sh:print:39: bad option: - 
+15/15 lines verified OK  (checked by Org2MSP on peer0.org2.sugar.com)
+./tamper.sh:print:39: bad option: - 
+14/15 lines verified OK  (checked by Org2MSP on peer0.org2.sugar.com)
+TAMPERED  line 5 (exp-20261128163631-000005): file content differs from what was recorded
+./tamper.sh:print:39: bad option: - 
+9/14 lines verified OK  (checked by Org2MSP on peer0.org2.sugar.com)
+DELETED   line 15 (exp-20261128163631-000015): on the ledger but no longer in the file
+TAMPERED  line 10 (exp-20261128163631-000010): file content differs from what was recorded
+TAMPERED  line 11 (exp-20261128163631-000011): file content differs from what was recorded
+TAMPERED  line 12 (exp-20261128163631-000012): file content differs from what was recorded
+TAMPERED  line 13 (exp-20261128163631-000013): file content differs from what was recorded
+TAMPERED  line 14 (exp-20261128163631-000014): file content differs from what was recorded
+./tamper.sh:print:39: bad option: - 
+12/12 lines verified OK  (checked by Org2MSP on peer0.org2.sugar.com)
+DELETED   line 13 (exp-20261128163631-000013): on the ledger but no longer in the file
+DELETED   line 14 (exp-20261128163631-000014): on the ledger but no longer in the file
+DELETED   line 15 (exp-20261128163631-000015): on the ledger but no longer in the file
+./tamper.sh:print:39: bad option: - 
+7/16 lines verified OK  (checked by Org2MSP on peer0.org2.sugar.com)
+TAMPERED  line 10 (exp-20261128163631-000010): file content differs from what was recorded
+TAMPERED  line 11 (exp-20261128163631-000011): file content differs from what was recorded
+TAMPERED  line 12 (exp-20261128163631-000012): file content differs from what was recorded
+TAMPERED  line 13 (exp-20261128163631-000013): file content differs from what was recorded
+TAMPERED  line 8 (exp-20261128163631-000008): file content differs from what was recorded
+TAMPERED  line 9 (exp-20261128163631-000009): file content differs from what was recorded
+./tamper.sh:print:39: bad option: - 
+13/15 lines verified OK  (checked by Org2MSP on peer0.org2.sugar.com)
+TAMPERED  line 3 (exp-20261128163631-000003): file content differs from what was recorded
+TAMPERED  line 4 (exp-20261128163631-000004): file content differs from what was recorded
+./tamper.sh:print:43: bad option: - 
+TAMPERED  line 5 (exp-20261128163631-000005): file content differs from what was recorded
+14/15 lines verified OK  (checked by Org3MSP on peer0.org3.sugar.com)
+
+=== 5. Access control
+5a. Org2 tries to write a record:
+REFUSED (Org2MSP): chaincode response 500, only Org1MSP may store logs - Org2MSP can read and verify
+5b. Org1 tries to overwrite line 5 with the edited line's hash:
+REFUSED (Org1MSP): chaincode response 500, log exp-20261128163631-000005 already exists - records cannot be changed; chaincode response 500, log exp-20261128163631-000005 already exists - records cannot be changed
+5c. History of exp-20261128163631-000005 (written exactly once):
+writes: 1   (corrected: the first script version counted "txId" twice per history entry)
+5d. Org1 tries to endorse alone (only peer0.org1, MAJORITY policy needs 2 of 3):
+committed with status (ENDORSEMENT_POLICY_FAILURE) at localhost:7051
+Error: transaction invalidated with status (ENDORSEMENT_POLICY_FAILURE) - proposal response: <nil>
+record exp-20261128163631-solo on ledger afterwards:
+false
+
+=== 6. Checkpoint: Org1 seals lines 1..15 into one Merkle root
+  "seq": 1,
+  "count": 15,
+  "merkleRoot": "34c30559f7af9db858aa6dcb382ff0e5285591ff4060283f995594c85b5ce5af",
+  "prevHash": "0000000000000000000000000000000000000000000000000000000000000000",
+  "hash": "23b56a13a7c7b448c16339de979955b2ee31c0194f0c75c62922869b305e9b4b",
+6a. Org2 verifies the checkpoint chain on-chain:
+  "valid": true,
+  "checkpoints": 1,
+  "records": 15,
+  "problem": ""
+6b. Auditor rebuilds the Merkle root from each file:
+A-control.log: 15 lines, root 34c30559f7af9db8…  -> MATCH
+B-edit.log: 15 lines, root d98649dcd5b426bb…  -> MISMATCH
+C-delete-middle.log: 14 lines, root 93600c442198f41c…  -> MISMATCH
+D-truncate-tail.log: 12 lines, root 45b3ff0fa0e3b663…  -> MISMATCH
+E-insert.log: 16 lines, root 17f323d35c36aebc…  -> MISMATCH
+F-swap.log: 15 lines, root bf5ccbe2e519c77d…  -> MISMATCH
+6c. Inclusion proof for line 5 (ProveLog) checked off-chain:
+proof for exp-20261128163631-000005: VALID  (4 hashes, root 34c30559f7af9db8…)
+6d. Org1 tries to seal an overlapping range again:
+REFUSED (Org1MSP): chaincode response 500, checkpoint 1 already covers up to exp-20261128163631-000015 - the next one must start after it; chaincode response 500, checkpoint 1 already covers up to exp-20261128163631-000015 - the next one must start after it
+
+=== 7. Audit verdicts on the ledger
+  "auditor": "Org2MSP",
+  "result": "PASS",
+  "auditor": "Org3MSP",
+  "result": "PASS",
+7a. Org1 tries to audit itself:
+REFUSED (Org1MSP): chaincode response 500, Org1MSP produces the logs and cannot audit itself - audits come from the other orgs; chaincode response 500, Org1MSP produces the logs and cannot audit itself - audits come from the other orgs
+
+done: /Users/xiu/fabric-log/report/experiments/run-20261128163631

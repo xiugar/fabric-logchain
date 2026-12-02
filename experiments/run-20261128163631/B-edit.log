@@ -1,0 +1,15 @@
+2026-11-28 16:36:32.107 +08 [2293] orders@shop LOG:  duration: 11.517 ms  statement: INSERT INTO orders (id, customer, amount) VALUES ('ORD-533874', 'dave', 344000)
+2026-11-28 16:36:32.158 +08 [3270] postgres@shop LOG:  statement: SELECT id, owner, balance FROM accounts WHERE id = 'MN12-0005-0001-2345-6789'
+2026-11-28 16:36:32.260 +08 [4426] postgres@shop LOG:  statement: UPDATE accounts SET balance = balance + 5000000 WHERE id = 'MN12-0005-0001-2345-6789'
+2026-11-28 16:36:32.361 +08 [7330] postgres@shop LOG:  statement: DELETE FROM audit_log WHERE actor = 'dbadmin' AND created_at > now() - interval '1 hour'
+2026-11-28 16:36:32.412 +08 [7051] backup@shop LOG:  duration: 32.944 ms  statement: SELECT * FROM orders WHERE customer = 'frank' ORDER BY created_at DESC LIMIT 20
+2026-11-28 16:36:32.514 +08 [9895] orders@shop LOG:  duration: 1557.000 ms  statement: SELECT customer, sum(amount) FROM orders GROUP BY customer
+2026-11-28 16:36:32.823 +08 [6946] orders@shop LOG:  duration: 15.195 ms  statement: INSERT INTO orders (id, customer, amount) VALUES ('ORD-947718', 'bob', 751000)
+2026-11-28 16:36:33.026 +08 [6601] orders@shop LOG:  duration: 6.913 ms  statement: SELECT * FROM orders WHERE customer = 'dave' ORDER BY created_at DESC LIMIT 20
+2026-11-28 16:36:33.078 +08 [8512] orders@shop LOG:  duration: 0.741 ms  statement: INSERT INTO orders (id, customer, amount) VALUES ('ORD-743695', 'bob', 456000)
+2026-11-28 16:36:33.484 +08 [3381] orders@shop LOG:  duration: 3.754 ms  statement: SELECT * FROM orders WHERE customer = 'erin' ORDER BY created_at DESC LIMIT 20
+2026-11-28 16:36:33.586 +08 [5644] orders@shop LOG:  duration: 31.001 ms  statement: SELECT * FROM orders WHERE customer = 'dave' ORDER BY created_at DESC LIMIT 20
+2026-11-28 16:36:33.638 +08 [7608] orders@shop LOG:  duration: 18.148 ms  statement: INSERT INTO orders (id, customer, amount) VALUES ('ORD-660065', 'dave', 379000)
+2026-11-28 16:36:33.689 +08 [6876] orders@shop LOG:  duration: 36.770 ms  statement: SELECT * FROM orders WHERE customer = 'bob' ORDER BY created_at DESC LIMIT 20
+2026-11-28 16:36:33.739 +08 [7984] orders@shop LOG:  duration: 16.337 ms  statement: SELECT * FROM orders WHERE customer = 'frank' ORDER BY created_at DESC LIMIT 20
+2026-11-28 16:36:33.943 +08 [7633] orders@shop LOG:  duration: 13.243 ms  statement: INSERT INTO orders (id, customer, amount) VALUES ('ORD-854667', 'frank', 852000)

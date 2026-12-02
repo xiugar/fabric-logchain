@@ -1,0 +1,16 @@
+{
+  "verifiedBy": "Org2MSP",
+  "peer": "peer0.org2.sugar.com",
+  "t": 1795854997691,
+  "file": "/Users/xiu/fabric-log/report/experiments/run-20261128163631/F-swap.log",
+  "source": "exp-20261128163631",
+  "lines": 15,
+  "ok": 13,
+  "tampered": [
+    3,
+    4
+  ],
+  "missing": [],
+  "deleted": [],
+  "valid": false
+}

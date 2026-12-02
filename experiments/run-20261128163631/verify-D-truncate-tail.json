@@ -1,0 +1,17 @@
+{
+  "verifiedBy": "Org2MSP",
+  "peer": "peer0.org2.sugar.com",
+  "t": 1795854997296,
+  "file": "/Users/xiu/fabric-log/report/experiments/run-20261128163631/D-truncate-tail.log",
+  "source": "exp-20261128163631",
+  "lines": 12,
+  "ok": 12,
+  "tampered": [],
+  "missing": [],
+  "deleted": [
+    13,
+    14,
+    15
+  ],
+  "valid": false
+}

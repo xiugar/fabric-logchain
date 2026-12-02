@@ -1,0 +1,8 @@
+2026-11-28T16:36:31.953+08:00 app-01 sshd[4711]: Accepted publickey for dbadmin from 10.30.9.77 port 40495 ssh2: ED25519 SHA256:q3Vb4N2pZ0yGkT7XwE1sA9fR6hJ8mU5
+2026-11-28T16:36:32.004+08:00 app-01 sshd[1856]: Accepted publickey for opsadmin from 10.30.7.18 port 58439 ssh2: ED25519 SHA256:MC42OTkxMTQ2ODc5NzYyNzYy
+2026-11-28T16:36:32.055+08:00 app-01 sudo:   dbadmin : TTY=pts/2 ; PWD=/home/dbadmin ; USER=postgres ; COMMAND=/usr/bin/psql shop
+2026-11-28T16:36:32.311+08:00 app-01 sshd[3589]: Accepted publickey for deploy from 10.30.1.158 port 44982 ssh2: ED25519 SHA256:MC4yMDUzMDIyODc4Nzg4NjEz
+2026-11-28T16:36:32.463+08:00 app-01 sudo:   dbadmin : TTY=pts/2 ; PWD=/home/dbadmin ; USER=root ; COMMAND=/usr/bin/truncate -s 0 /var/log/postgresql/postgresql.log
+2026-11-28T16:36:32.668+08:00 app-01 sshd[4813]: Disconnected from user dbadmin 10.30.9.77 port 41200
+2026-11-28T16:36:32.719+08:00 app-01 sshd[9736]: Accepted publickey for opsadmin from 10.30.8.57 port 49846 ssh2: ED25519 SHA256:MC41MzgzNzM5MTg3NzgyNjI=
+2026-11-28T16:36:33.535+08:00 app-01 CRON[9088]: pam_unix(cron:session): session opened for user root(uid=0) by (uid=0)

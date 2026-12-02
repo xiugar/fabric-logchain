@@ -1,0 +1,12 @@
+{"ts":"2026-11-28T08:36:32.107Z","level":"INFO","service":"orders-api","event":"order_created","user":"dave","order":"ORD-533874","amount":344000,"currency":"MNT"}
+{"ts":"2026-11-28T08:36:32.515Z","level":"WARN","service":"orders-api","event":"slow_query","ms":1557,"table":"orders"}
+{"ts":"2026-11-28T08:36:32.566Z","level":"WARN","service":"orders-api","event":"balance_changed_outside_app","account":"MN12-0005-0001-2345-6789","delta":5000000,"currency":"MNT"}
+{"ts":"2026-11-28T08:36:32.824Z","level":"INFO","service":"orders-api","event":"order_created","user":"bob","order":"ORD-947718","amount":751000,"currency":"MNT"}
+{"ts":"2026-11-28T08:36:32.925Z","level":"INFO","service":"orders-api","event":"login_success","user":"carol","ip":"10.30.1.63","mfa":true}
+{"ts":"2026-11-28T08:36:32.976Z","level":"WARN","service":"orders-api","event":"login_failed","user":"alice","ip":"10.30.8.25","reason":"bad_password"}
+{"ts":"2026-11-28T08:36:33.078Z","level":"INFO","service":"orders-api","event":"order_created","user":"bob","order":"ORD-743695","amount":456000,"currency":"MNT"}
+{"ts":"2026-11-28T08:36:33.332Z","level":"INFO","service":"orders-api","event":"login_success","user":"bob","ip":"10.30.9.210","mfa":true}
+{"ts":"2026-11-28T08:36:33.434Z","level":"INFO","service":"orders-api","event":"login_success","user":"erin","ip":"10.30.4.49","mfa":true}
+{"ts":"2026-11-28T08:36:33.536Z","level":"INFO","service":"orders-api","event":"job_finished","job":"daily-report","seconds":75}
+{"ts":"2026-11-28T08:36:33.638Z","level":"INFO","service":"orders-api","event":"order_created","user":"dave","order":"ORD-660065","amount":379000,"currency":"MNT"}
+{"ts":"2026-11-28T08:36:33.943Z","level":"INFO","service":"orders-api","event":"order_created","user":"frank","order":"ORD-854667","amount":852000,"currency":"MNT"}

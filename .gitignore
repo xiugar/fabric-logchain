@@ -36,3 +36,6 @@ explorer/incidents.json
 
 # keep the synthetic demo inputs
 !sample-logs/*.log
+
+# experiment inputs/outputs used in the thesis (synthetic logs)
+!experiments/**/*.log

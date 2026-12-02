@@ -1,0 +1,21 @@
+{
+  "verifiedBy": "Org2MSP",
+  "peer": "peer0.org2.sugar.com",
+  "t": 1795854997082,
+  "file": "/Users/xiu/fabric-log/report/experiments/run-20261128163631/C-delete-middle.log",
+  "source": "exp-20261128163631",
+  "lines": 14,
+  "ok": 9,
+  "tampered": [
+    10,
+    11,
+    12,
+    13,
+    14
+  ],
+  "missing": [],
+  "deleted": [
+    15
+  ],
+  "valid": false
+}

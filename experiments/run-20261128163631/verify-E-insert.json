@@ -1,0 +1,24 @@
+{
+  "verifiedBy": "Org2MSP",
+  "peer": "peer0.org2.sugar.com",
+  "t": 1795854997497,
+  "file": "/Users/xiu/fabric-log/report/experiments/run-20261128163631/E-insert.log",
+  "source": "exp-20261128163631",
+  "lines": 16,
+  "ok": 7,
+  "tampered": [
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+  ],
+  "missing": [
+    16
+  ],
+  "deleted": [],
+  "valid": false
+}

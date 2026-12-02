@@ -1,0 +1,26 @@
+{
+  "source": "exp-20261128163631",
+  "seq": 1,
+  "id": "exp-20261128163631-000005",
+  "hash": "1906d002c8d832e3b16925d3c50e13c5a29fa1268a5b975476e0b3e1f5d1ca72",
+  "index": 4,
+  "path": [
+    {
+      "hash": "0e9e756e51cebd7c6b4230419c4ceffabb556c0aa5e5466b42889016c12905fa",
+      "left": false
+    },
+    {
+      "hash": "c42a553893d49370664195b0784fd2af08c95e21386c82836fe5cf4b6ed5653d",
+      "left": false
+    },
+    {
+      "hash": "31d9717da40fb669ec781c15a5e1081e442844e7efc24bda60df53df15ef7cb1",
+      "left": true
+    },
+    {
+      "hash": "6a32c57482598594552153c03da0ce9eebde9724a3d4956331fec9c620db82a0",
+      "left": false
+    }
+  ],
+  "root": "34c30559f7af9db858aa6dcb382ff0e5285591ff4060283f995594c85b5ce5af"
+}
