@@ -12,7 +12,7 @@ Hyperledger Fabric болон Caliper ашигласан бакалавар су
 | `logcc2/`, `mychaincode/`, `logchain/` | Туршилтын явцад ашигласан chaincode / client iterations, өөрчлөлт болон сайжруулалтыг харуулахын тулд оруулсан |
 | `shipper/` | Node.js ашигласан лог үүсгэгч болон зөөвөрлөх скриптүүд (attack scenarios: brute force, insider, …) |
 | `api/` | Small REST API over the chaincode (optional `x-api-key`) |
-| `monitor/` | Network monitor dashboard (`:7777`) |
+| `monitor/` | Сүлжээг хянахад ашигласан dashboard(claude.ai ашиглан гаргасан болно) (`:7777`) |
 | `explorer/` | Ledger explorer & tamper-verification UI (`:7778`) |
 | `caliper/` | Hyperledger Caliper benchmarks and reports |
 | `sample-logs/` | Synthetic sample logs (auth, nginx, ERP) |
