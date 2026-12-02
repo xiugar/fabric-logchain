@@ -1,11 +1,7 @@
-# fabric-logchain
+# Blockchain дээр суурилсан лог систем
 
-Tamper-evident log storage on **Hyperledger Fabric**. Log shippers hash each log line
-(SHA-256) and anchor only the fingerprint on a permissioned blockchain shared by three
-organisations. Any later edit, deletion or insertion in the original log file can then be
-detected and proven by any member org, while the raw log content never leaves its owner.
-
-Bachelor's thesis project (lab environment; all credentials are Fabric lab defaults).
+Hyperledger Fabric болон Caliper ашигласан бакалавар судалгааны ажил юм. Бүх тохиргоо болон кодуудыг өөрийн төхөөрөмж дээрээ хийсэн бөгөөд 
+өөрөөр нэмэлт сервер төхөөрөмж шаардлагагүй болно.
 
 ## Layout
 
