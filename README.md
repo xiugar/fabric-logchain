@@ -7,10 +7,10 @@ Hyperledger Fabric болон Caliper ашигласан бакалавар су
 
 | Path | What it is |
 |---|---|
-| `net3/` | 3-org Raft network (`*.sugar.com`): compose files, `configtx.yaml`, CA enrolment & helper scripts |
-| `logcc3/` | **Current chaincode (Go)**: write-once records, batch store/verify, paginated audit queries, history, Merkle checkpoints |
-| `logcc2/`, `mychaincode/`, `logchain/` | Earlier chaincode / client iterations, kept for history |
-| `shipper/` | Node.js log shipper + synthetic log producer (attack scenarios: brute force, insider, …) |
+| `net3/` | 3-org Raft сүлжээ (`*.sugar.com`): compose files, `configtx.yaml`,  |
+| `logcc3/` | **Эцсийн байдлаар ашиглаж байгаа chaincode (Go)**: write-once records, batch store/verify, paginated audit queries, history, Merkle checkpoints |
+| `logcc2/`, `mychaincode/`, `logchain/` | Туршилтын явцад ашигласан chaincode / client iterations, өөрчлөлт болон сайжруулалтыг харуулахын тулд оруулсан |
+| `shipper/` | Node.js ашигласан лог үүсгэгч болон зөөвөрлөх скриптүүд (attack scenarios: brute force, insider, …) |
 | `api/` | Small REST API over the chaincode (optional `x-api-key`) |
 | `monitor/` | Network monitor dashboard (`:7777`) |
 | `explorer/` | Ledger explorer & tamper-verification UI (`:7778`) |
@@ -23,6 +23,3 @@ Hyperledger Fabric болон Caliper ашигласан бакалавар су
 2. Start the CAs, enrol identities and bring up the network from `net3/` (`compose/`, `scripts/registerEnroll.sh`).
 3. Package & deploy `logcc3` to the channel.
 4. `cd shipper && npm install`, then ship logs; open the explorer at http://127.0.0.1:7778 to verify.
-
-Crypto material (`organizations/`, keystores), `node_modules/` and Go `vendor/` directories are
-generated locally and intentionally not committed.
